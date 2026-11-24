@@ -82,3 +82,12 @@
     animation-range: entry 0% entry 40%;
   }
 }
+
+@utility reveal-io {
+  @media (scripting: enabled) {
+    transition: opacity 900ms var(--ease-out-soft);
+    &:not([data-visible]) {
+      opacity: 0;
+    }
+  }
+}

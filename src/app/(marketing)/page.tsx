@@ -1,5 +1,5 @@
 import { DoctorSearch } from "@/features/doctors";
-import { Hero } from "@/features/home";
+import { Hero, HowItWorks } from "@/features/home";
 import { getPublicSpecialties } from "@/features/specialties/server";
 
 export const revalidate = 3600;
@@ -11,12 +11,15 @@ export default async function Home() {
   });
 
   return (
-    <Hero
-      search={
-        <DoctorSearch
-          specialties={specialties.map(({ slug, name }) => ({ value: slug, label: name }))}
-        />
-      }
-    />
+    <>
+      <Hero
+        search={
+          <DoctorSearch
+            specialties={specialties.map(({ slug, name }) => ({ value: slug, label: name }))}
+          />
+        }
+      />
+      <HowItWorks />
+    </>
   );
 }

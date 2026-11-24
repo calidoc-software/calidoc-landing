@@ -14,8 +14,8 @@ import { Logo } from "./Logo";
 import { AccountLinks, Avatar, UserMenu } from "./UserMenu";
 
 const navLinks = [
+    { href: routes.howItWorks, label: "¿Cómo funciona?" },
   { href: routes.specialties, label: "Especialidades" },
-  { href: routes.howItWorks, label: "Cómo funciona" },
   { href: routes.forDoctors, label: "Para profesionales" },
 ];
 
