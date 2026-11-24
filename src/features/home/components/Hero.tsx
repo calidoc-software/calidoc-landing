@@ -32,7 +32,7 @@ export function Hero({ search }: { search: ReactNode }) {
         <div className="relative z-10 pt-12 sm:pt-16 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:pt-8 lg:pb-20">
           <h1
             id="hero-title"
-            className="max-w-3xl text-4xl font-bold sm:text-6xl lg:max-w-2xl lg:text-6xl"
+            className="animate-rise max-w-3xl text-4xl font-bold sm:text-6xl lg:max-w-2xl lg:text-6xl"
           >
             Encuentra al{" "}
             <span className="box-decoration-clone bg-linear-to-r from-primary-600 via-primary-500 to-primary-400 bg-clip-text text-transparent">
@@ -40,7 +40,7 @@ export function Hero({ search }: { search: ReactNode }) {
             </span>
             , estés donde estés.
           </h1>
-          <p className="mt-8 max-w-xl text-lg leading-7 text-neutral-700 sm:text-xl sm:leading-8 lg:max-w-md">
+          <p className="animate-rise mt-8 max-w-xl text-lg leading-7 text-neutral-700 sm:text-xl sm:leading-8 lg:max-w-md [animation-delay:140ms]">
             Agenda consultas virtuales o presenciales con profesionales de salud de confianza, de
             forma sencilla y rápida.
           </p>
