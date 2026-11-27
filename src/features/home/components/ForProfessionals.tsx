@@ -1,9 +1,11 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 import { routes } from "@/shared/config/routes";
 import { Container } from "@/shared/layout/Container";
 import { Reveal } from "@/shared/ui/Reveal";
 import { AgendaPreview } from "./AgendaPreview";
+
+const benefits = ["Tú eliges tus horarios", "Empieza gratis"];
 
 export function ForProfessionals({ href = routes.register }: { href?: string }) {
   return (
@@ -18,16 +20,21 @@ export function ForProfessionals({ href = routes.register }: { href?: string }) 
             <p className="text-sm font-semibold tracking-widest text-primary-200 uppercase">
               Para profesionales de la salud
             </p>
-            <h2
-              id="professionals-title"
-              className="mt-4 text-3xl text-white sm:text-4xl lg:text-5xl"
-            >
-              Tu agenda se llena mientras tú atiendes
+            <h2 id="professionals-title" className="mt-4 text-3xl text-white sm:text-4xl">
+              Más tiempo para tus pacientes, menos para gestionar tu agenda.
             </h2>
             <p className="mt-5 max-w-lg text-lg leading-8 text-primary-100">
-              Los pacientes que buscan tu especialidad reservan y pagan en línea. Tú solo te
-              conectas.
+              Recibe nuevas reservas, organiza tus horarios y gestiona tus consultas desde un solo
+              lugar.
             </p>
+            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-base font-medium text-white">
+              {benefits.map((benefit) => (
+                <li key={benefit} className="flex items-center gap-2">
+                  <Check size={16} strokeWidth={3} aria-hidden className="text-secondary-300" />
+                  {benefit}
+                </li>
+              ))}
+            </ul>
             <Link
               href={href}
               className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-base font-semibold text-primary-800 transition-colors hover:bg-primary-50"
@@ -35,6 +42,9 @@ export function ForProfessionals({ href = routes.register }: { href?: string }) 
               Únete como especialista
               <ArrowRight size={18} aria-hidden />
             </Link>
+            <p className="mt-4 text-sm text-primary-200">
+              Sin tarjeta de crédito para el plan gratuito.
+            </p>
           </div>
 
           <AgendaPreview />
