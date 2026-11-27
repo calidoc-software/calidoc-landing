@@ -7,30 +7,22 @@ const tones = {
   accent: "bg-accent-500/15 text-accent-600",
 } as const;
 
-const surfaces = {
-  glass:
-    "bg-gradient-to-br from-white/55 to-white/15 shadow-[0_8px_32px_rgb(2_25_44/0.10)] backdrop-blur-xl backdrop-saturate-150",
-  solid: "bg-white shadow-card",
-} as const;
-
 function FloatingCard({
   icon,
   tone,
-  surface = "glass",
   title,
   detail,
   className,
 }: {
   icon: ReactNode;
   tone: keyof typeof tones;
-  surface?: keyof typeof surfaces;
   title: string;
   detail: string;
   className: string;
 }) {
   return (
     <div
-      className={`absolute flex w-[14.5rem] items-center gap-3 rounded-2xl py-3 pr-5 pl-3 will-change-transform ${surfaces[surface]} ${className}`}
+      className={`absolute flex w-[14.5rem] items-center gap-3 rounded-2xl py-3 pr-5 pl-3 will-change-transform bg-white shadow-card ${className}`}
     >
       <span
         className={`flex size-10 shrink-0 items-center justify-center rounded-full ${tones[tone]}`}
@@ -49,7 +41,7 @@ export function HeroFloatingCards() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute right-0 bottom-0 z-10 hidden aspect-[1600/817] w-[min(72%,1280px)] xl:block"
+      className="pointer-events-none absolute right-0 bottom-0 z-10 hidden aspect-[1376/768] w-[min(72%,1280px)] xl:block"
     >
       <FloatingCard
         icon={<ShieldCheck size={20} />}
