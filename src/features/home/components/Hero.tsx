@@ -45,10 +45,10 @@ export function Hero({ search }: { search: ReactNode }) {
         </div>
       </Container>
 
-      <div className="relative mt-6 aspect-[1600/817] [mask-image:linear-gradient(to_bottom,transparent,black_18%)] lg:absolute lg:right-0 lg:bottom-0 lg:mt-0 lg:w-[min(72%,1280px)] lg:[mask-composite:intersect] lg:[mask-image:linear-gradient(to_right,transparent_10%,black_40%),linear-gradient(to_bottom,transparent,black_12%)]">
+      <div className="relative mt-6 aspect-[1376/768] [mask-image:linear-gradient(to_bottom,transparent,black_18%)] lg:absolute lg:right-0 lg:bottom-0 lg:mt-0 lg:w-[min(72%,1280px)] lg:[mask-composite:intersect] lg:[mask-image:linear-gradient(to_right,transparent_10%,black_40%),linear-gradient(to_bottom,transparent,black_12%)]">
         <Image
-          src="/images/hero-paciente.webp"
-          alt="Paciente sonriente saludando por videollamada a una médica que aparece en la pantalla de su laptop"
+          src="/images/hero-familia.webp"
+          alt="Madre e hija sonriendo y saludando por videollamada a una médica en la pantalla de un laptop"
           fill
           priority
           sizes="(min-width: 1024px) min(72vw, 1280px), 100vw"
