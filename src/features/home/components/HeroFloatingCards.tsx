@@ -49,7 +49,7 @@ export function HeroFloatingCards() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute right-0 bottom-0 z-10 hidden aspect-[1672/941] w-[min(72%,1280px)] xl:block"
+      className="pointer-events-none absolute right-0 bottom-0 z-10 hidden aspect-[1600/817] w-[min(72%,1280px)] xl:block"
     >
       <FloatingCard
         icon={<ShieldCheck size={20} />}
