@@ -17,13 +17,11 @@ export function Hero({ search }: { search: ReactNode }) {
         <defs>
           <linearGradient id="hero-blob" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stopColor="currentColor" stopOpacity="0.3" />
-            <stop offset="1" stopColor="currentColor" stopOpacity="0.08" />
+            <stop offset="0.55" stopColor="currentColor" stopOpacity="0.14" />
+            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
           </linearGradient>
         </defs>
-        <path
-          fill="url(#hero-blob)"
-          d="M0 10C70 50 150 78 230 76C320 74 390 0 470 6C520 10 535 90 540 160H0Z"
-        />
+        <path fill="url(#hero-blob)" d="M0 10C70 50 150 78 230 76C320 74 430 104 540 152V160H0Z" />
       </svg>
 
       <Container className="relative z-10 flex flex-1 flex-col pt-28 lg:min-h-160 lg:pt-32">
