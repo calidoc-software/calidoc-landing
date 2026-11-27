@@ -95,7 +95,11 @@ const steps: { title: string; description: string; preview: ReactNode }[] = [
 
 export function HowItWorks() {
   return (
-    <section aria-labelledby="how-title" className="bg-white py-20 lg:py-28">
+    <section
+      id="como-funciona"
+      aria-labelledby="how-title"
+      className="scroll-mt-24 bg-white py-20 lg:py-28"
+    >
       <Container>
         <Reveal className="mx-auto max-w-2xl text-center">
           <h2 id="how-title" className="text-3xl sm:text-4xl">
