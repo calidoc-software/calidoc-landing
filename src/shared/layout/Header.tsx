@@ -69,12 +69,10 @@ export function Header() {
       <header
         className={cn(
           "sticky top-0 z-40 border-b transition-colors duration-200",
-          solid
-            ? "border-neutral-200 bg-white/70 backdrop-blur-md"
-            : "border-transparent bg-transparent",
+          solid ? "border-neutral-200 bg-white" : "border-transparent bg-transparent",
         )}
       >
-        <Container className="flex h-20 items-center justify-between gap-8 py-3 lg:h-24">
+        <Container className="flex h-[4.5rem] items-center justify-between gap-8 py-3 lg:h-[5.5rem]">
           <Logo />
 
           <nav aria-label="Principal" className="hidden items-center gap-7 md:flex">

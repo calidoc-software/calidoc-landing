@@ -7,7 +7,7 @@ export function Hero({ search }: { search: ReactNode }) {
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative -mt-[5.0625rem] flex flex-col overflow-hidden lg:min-h-[90svh] bg-neutral-50 lg:-mt-[6.0625rem]"
+      className="relative -mt-[4.5625rem] flex flex-col overflow-hidden lg:min-h-[90svh] bg-neutral-50 lg:-mt-[5.5625rem]"
     >
       <svg
         aria-hidden

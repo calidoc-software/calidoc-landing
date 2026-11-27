@@ -177,11 +177,11 @@ Flujo permitido: `app → features → shared`. Nunca al revés.
 
 ## 6. Dirección de diseño: "Minimalismo cálido con acento atmosférico"
 
-Principio rector: **90% del sitio es una interfaz limpia, blanca/neutral, funcional y de carga instantánea. El 10% restante (hero, header al hacer scroll, algún modal o badge puntual) concentra el "momento wow"** — mesh gradient sutil en CSS puro + glassmorphism quirúrgico. El efecto visual se gasta donde está la acción del usuario (buscador, CTA), nunca donde está el contenido que debe leerse rápido (listados, resultados, formularios).
+Principio rector: **90% del sitio es una interfaz limpia, blanca/neutral, funcional y de carga instantánea. El 10% restante (hero, header al hacer scroll, algún modal o badge puntual) concentra el "momento wow"** — mesh gradient sutil en CSS puro. El efecto visual se gasta donde está la acción del usuario (buscador, CTA), nunca donde está el contenido que debe leerse rápido (listados, resultados, formularios).
 
 ### Reglas duras (no negociables sin discutirlo explícitamente)
 
-- **NO** aplicar `backdrop-filter: blur()` fuera del header sticky, que es el único elemento con blur de toda la landing (una excepción deliberada por ser una landing). Todo lo demás es sólido, incluidas las tarjetas flotantes del hero (fondo blanco con `shadow-card`). Cualquier otro uso requiere discutirlo explícitamente.
+- **NO** aplicar `backdrop-filter: blur()` en ningún elemento de la landing: ni el header ni las tarjetas flotantes del hero lo usan. Todo es sólido. Cualquier uso requiere discutirlo explícitamente.
 - **NO** usar imágenes de fondo (PNG/JPG) para gradientes — todo mesh/gradient del hero es `radial-gradient()`/`conic-gradient()` en CSS puro.
 - **NO** aplicar glass o gradiente a secciones completas de contenido largo (listados de doctores, resultados de búsqueda, formularios). Esas secciones son fondo sólido, plano, de máxima legibilidad.
 - **NO** usar librerías de animación pesadas (GSAP, Framer Motion completo) solo para scroll-reveal — usar CSS scroll-driven animations (`animation-timeline`) o `IntersectionObserver` nativo dentro de un Client Component ligero.
@@ -195,11 +195,11 @@ Principio rector: **90% del sitio es una interfaz limpia, blanca/neutral, funcio
 
 Cada bloque de contenido (feature, testimonio, card de especialidad) se revela al entrar en el viewport: fade + desplazamiento vertical corto (12–16px), sin rebote, `ease-out`, ~400–600ms. El usuario no debe notar conscientemente la animación.
 
-### Header sticky con glass
+### Header sticky
 
 - Estado inicial (scroll = 0): transparente o fondo sólido simple, sin blur — integrado al hero.
-- Al despegarse del top: `backdrop-filter: blur(10-16px)`, fondo semi-transparente (`bg-white/70`), borde inferior 1px sutil (`neutral-200`). Transición 200–250ms, sin salto.
-- Es el único uso de glass presupuestado en toda la página. El estado de scroll se maneja en un Client Component mínimo (o `IntersectionObserver` sobre un sentinel), nunca con una librería completa de scroll.
+- Al despegarse del top: fondo sólido `bg-white` y borde inferior 1px sutil (`neutral-200`), sin blur. Transición 200ms de color, sin salto.
+- El estado de scroll se maneja en un Client Component mínimo (o `IntersectionObserver` sobre un sentinel), nunca con una librería completa de scroll.
 
 ---
 
