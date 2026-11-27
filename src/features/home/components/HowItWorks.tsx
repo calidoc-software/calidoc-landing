@@ -1,95 +1,30 @@
-import { Check, CreditCard, MapPin, Stethoscope, Video } from "lucide-react";
-import type { ReactNode } from "react";
+import Image from "next/image";
 import { Container } from "@/shared/layout/Container";
 import { Reveal } from "@/shared/ui/Reveal";
 
-const chip =
-  "inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-900";
 const REVEAL_MS = 700;
-const CHECK_STEP_MS = 500;
+const STEP_MS = 500;
 
-const bar = "h-2.5 rounded-full bg-neutral-200";
-
-function SearchPreview() {
-  return (
-    <div className="flex items-center gap-3 rounded-full border border-neutral-200 bg-white py-2 pr-2 pl-4 text-sm font-semibold text-neutral-900 shadow-card">
-      <Stethoscope size={16} className="text-primary-500" />
-      Cardiología
-      <span className="rounded-full bg-primary-500 px-3 py-1 text-xs text-white">Virtual</span>
-    </div>
-  );
-}
-
-function SchedulePreview() {
-  return (
-    <div className="w-full max-w-60 space-y-2">
-      {["4:30", "5:00"].map((time) => (
-        <div
-          key={time}
-          className="flex items-center gap-3 rounded-lg border border-neutral-200 bg-white p-2 shadow-card"
-        >
-          <span className="size-8 shrink-0 rounded-full bg-tertiary-100" />
-          <span className={`${bar} flex-1`} />
-          <span className="rounded-full bg-primary-50 px-2 py-0.5 text-xs font-semibold text-primary-600">
-            {time}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function PayPreview() {
-  return (
-    <div className="w-full max-w-60 space-y-3 rounded-lg border border-neutral-200 bg-white p-3 shadow-card">
-      <span className={`${bar} block w-2/3`} />
-      <div className="flex items-center gap-2 text-xs font-semibold text-neutral-700">
-        <CreditCard size={14} className="text-neutral-500" />
-        •••• 4242
-      </div>
-      <div className="rounded-md bg-primary-500 py-2 text-center text-xs font-semibold text-white">
-        Pagar
-      </div>
-    </div>
-  );
-}
-
-function AttendPreview() {
-  return (
-    <div className="flex items-center gap-3 text-xs text-neutral-500">
-      <span className={chip}>
-        <Video size={14} className="text-primary-500" />
-        Enlace virtual
-      </span>
-      o
-      <span className={chip}>
-        <MapPin size={14} className="text-accent-600" />
-        Dirección
-      </span>
-    </div>
-  );
-}
-
-const steps: { title: string; description: string; preview: ReactNode }[] = [
+const steps = [
   {
     title: "Busca tu especialista",
     description: "Elige especialidad y modalidad.",
-    preview: <SearchPreview />,
+    image: { src: "/images/steps/buscar.webp", width: 356, height: 145 },
   },
   {
     title: "Elige tu horario",
     description: "Compara médicos, tarifas y disponibilidad.",
-    preview: <SchedulePreview />,
+    image: { src: "/images/steps/horario.webp", width: 316, height: 307 },
   },
   {
     title: "Reserva y paga",
     description: "Confirma tus datos y paga de forma segura.",
-    preview: <PayPreview />,
+    image: { src: "/images/steps/pago.webp", width: 339, height: 248 },
   },
   {
     title: "Atiéndete",
     description: "Recibe tu enlace (virtual) o la dirección (presencial).",
-    preview: <AttendPreview />,
+    image: { src: "/images/steps/atencion.webp", width: 382, height: 267 },
   },
 ];
 
@@ -102,7 +37,10 @@ export function HowItWorks() {
     >
       <Container>
         <Reveal className="mx-auto max-w-2xl text-center">
-          <h2 id="how-title" className="text-3xl sm:text-4xl">
+          <p className="inline-block rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-600">
+            Así de simple
+          </p>
+          <h2 id="how-title" className="mt-4 text-3xl sm:text-4xl">
             Cómo funciona
           </h2>
           <p className="mt-4 text-lg text-neutral-700">
@@ -112,39 +50,44 @@ export function HowItWorks() {
 
         <Reveal className="group mt-12 lg:mt-16">
           <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map(({ title, description, preview }, index) => (
-              <li key={title}>
-                <div className="h-full overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-card">
+            {steps.map(({ title, description, image }, index) => {
+              const activeAt = `${REVEAL_MS + index * STEP_MS}ms`;
+              return (
+                <li key={title}>
                   <div
-                    aria-hidden
-                    className="flex h-44 items-center justify-center bg-neutral-50 px-4"
+                    className="h-full rounded-2xl border border-neutral-200 bg-white p-6 shadow-card transition-colors duration-500 group-data-visible:border-primary-200"
+                    style={{ transitionDelay: activeAt }}
                   >
-                    {preview}
-                  </div>
-                  <div className="border-t border-neutral-200 p-5">
-                    <p
-                      className="inline-flex items-center rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold tracking-widest text-neutral-500 uppercase transition-colors duration-500 group-data-visible:bg-secondary-100 group-data-visible:text-secondary-700"
-                      style={{
-                        transitionDelay: `${REVEAL_MS + index * CHECK_STEP_MS}ms`,
-                      }}
-                    >
-                      <Check
+                    <span className="relative flex size-10 items-center justify-center">
+                      <span
                         aria-hidden
-                        size={14}
-                        strokeWidth={3}
-                        className="w-0 -translate-x-1 opacity-0 transition-all duration-500 group-data-visible:mr-1.5 group-data-visible:w-3.5 group-data-visible:translate-x-0 group-data-visible:opacity-100"
-                        style={{
-                          transitionDelay: `${REVEAL_MS + index * CHECK_STEP_MS}ms`,
-                        }}
+                        className="absolute inset-0 rounded-full bg-primary-400 opacity-0 group-data-visible:animate-pulse-once"
+                        style={{ animationDelay: activeAt }}
                       />
-                      Paso {index + 1}
-                    </p>
-                    <h3 className="mt-2 text-lg">{title}</h3>
+                      <span
+                        className="relative flex size-10 items-center justify-center rounded-full bg-neutral-100 text-base font-bold text-neutral-500 transition-colors duration-500 group-data-visible:bg-primary-100 group-data-visible:text-primary-700"
+                        style={{ transitionDelay: activeAt }}
+                      >
+                        {index + 1}
+                      </span>
+                    </span>
+
+                    <div aria-hidden className="flex h-28 items-center justify-center">
+                      <Image
+                        src={image.src}
+                        alt=""
+                        width={image.width}
+                        height={image.height}
+                        className="h-auto max-h-24 w-auto max-w-[58%]"
+                      />
+                    </div>
+
+                    <h3 className="mt-4 text-lg">{title}</h3>
                     <p className="mt-2 text-neutral-700">{description}</p>
                   </div>
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ol>
         </Reveal>
       </Container>
