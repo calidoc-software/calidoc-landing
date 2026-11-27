@@ -41,7 +41,7 @@ export function HeroFloatingCards() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute right-0 bottom-0 z-10 hidden aspect-[1376/768] w-[min(72%,1280px)] xl:block"
+      className="pointer-events-none absolute right-0 bottom-0 z-5 hidden aspect-[1376/768] w-[min(72%,1280px)] xl:block"
     >
       <FloatingCard
         icon={<ShieldCheck size={20} />}
@@ -55,7 +55,7 @@ export function HeroFloatingCards() {
         tone="success"
         title="Cita confirmada"
         detail="Virtual · 4:30 p. m."
-        className="top-[30%] left-[34%] animate-float-slow"
+        className="top-[36%] left-[34%] animate-float-slow"
       />
       <FloatingCard
         icon={<Lock size={20} />}
