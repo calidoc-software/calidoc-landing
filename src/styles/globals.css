@@ -85,9 +85,12 @@
 
 @utility reveal-io {
   @media (scripting: enabled) {
-    transition: opacity 900ms var(--ease-out-soft);
+    transition:
+      opacity 700ms var(--ease-out-soft),
+      transform 700ms var(--ease-out-soft);
     &:not([data-visible]) {
       opacity: 0;
+      transform: translateY(18px);
     }
   }
 }
