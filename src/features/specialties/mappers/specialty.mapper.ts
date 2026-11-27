@@ -6,6 +6,7 @@ export type PublicSpecialtyDto = {
   slug: string;
   shortConcept?: string | null;
   isFeatured?: boolean;
+  imageUrl?: string | null;
 };
 
 export function toSpecialty(dto: PublicSpecialtyDto): Specialty {
@@ -15,5 +16,6 @@ export function toSpecialty(dto: PublicSpecialtyDto): Specialty {
     slug: dto.slug,
     shortConcept: dto.shortConcept ?? null,
     isFeatured: dto.isFeatured ?? false,
+    imageUrl: dto.imageUrl ?? null,
   };
 }

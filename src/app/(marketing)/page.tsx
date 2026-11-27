@@ -1,5 +1,5 @@
 import { DoctorSearch } from "@/features/doctors";
-import { Hero, HowItWorks } from "@/features/home";
+import { FeaturedSpecialties, Hero, HowItWorks, staticFeaturedSpecialties } from "@/features/home";
 import { getPublicSpecialties } from "@/features/specialties/server";
 
 export const revalidate = 3600;
@@ -20,6 +20,7 @@ export default async function Home() {
         }
       />
       <HowItWorks />
+      <FeaturedSpecialties specialties={staticFeaturedSpecialties} />
     </>
   );
 }

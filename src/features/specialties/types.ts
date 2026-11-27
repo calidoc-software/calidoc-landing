@@ -4,4 +4,5 @@ export type Specialty = {
   slug: string;
   shortConcept: string | null;
   isFeatured: boolean;
+  imageUrl: string | null;
 };
