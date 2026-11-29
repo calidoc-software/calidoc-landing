@@ -56,10 +56,10 @@ export function SearchCombobox({
 
   return (
     <div className="flex min-w-0 flex-1 items-center gap-3">
-      <span className="text-primary-600">
+      <span className="text-tertiary-600">
         <Icon size={20} />
       </span>
-      <div className="relative flex min-w-0 flex-1 flex-col border-b-2 border-transparent transition-colors duration-200 focus-within:border-primary-500">
+      <div className="relative flex min-w-0 flex-1 flex-col border-b-2 border-transparent transition-colors duration-200 focus-within:border-tertiary-600">
         <span aria-hidden className="text-xs font-semibold text-neutral-500">
           {label}
         </span>

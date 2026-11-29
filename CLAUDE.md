@@ -213,6 +213,8 @@ Cada bloque de contenido (feature, testimonio, card de especialidad) se revela a
 **Terciario (celeste de marca — solo fondos y acentos sutiles, nunca acciones):**
 `tertiary-50 #E6F9FD` · `100 #C0F0FA` · `200 #85E3F5` · `300 #4DD5EF` · `400 #1CC5E8` · **`500 #00B7E2` (base)** · `600 #0092B8` · `700 #006F8C` · `800 #004D61` · `900 #002E3A`. Era el primario original; para revertir, intercambiar los nombres `primary`/`tertiary` en `theme.css` y volver a poner texto navy sobre `primary-500`.
 
+**Reparto de roles de color:** el **azul** es solo para acciones principales (botones, links, foco de CTA); el **turquesa** es el color de marca y debe estar presente en iconos, bordes de control, ilustraciones, fondos tintados y acentos; el **verde** comunica confirmación/disponible. Contraste validado del turquesa (sobre blanco, y del blanco sobre él): `400` 2.1:1 · `500` 2.4:1 (solo decorativo, nunca texto ni texto blanco encima) · **`600` 3.6:1 (mínimo para iconos y bordes de control, ≥ 3:1)** · **`700` 5.8:1 (texto y fondos con texto blanco, ≥ 4.5:1)** · `800` 9.4:1.
+
 **Secundario (verde — confirmaciones, estados "disponible"):**
 `secondary-50 #EAF8F1` · `100 #C9EEDD` · `200 #94DDBB` · `300 #5FCB99` · `400 #3EB682` · **`500 #2C9B6B` (base)** · `600 #237C56` · `700 #1B5F42` · `800 #13432E` · `900 #0B2A1D`
 
@@ -256,7 +258,7 @@ Todos los campos (`TextField`, `PasswordField`, `OtpField`) usan el radio `round
 
 - Ilustraciones custom en duotono con gradiente celeste→verde (hero, estados vacíos, onboarding) — nunca stock genérico tipo "doctor sonriendo con bata blanca"
 - Fotografía real obligatoria en perfiles de especialistas (no negociable para conversión en salud)
-- **Excepción temporal:** el hero usa una foto de stock de referencia (`public/images/hero-paciente.webp`) mientras no exista fotografía propia. Debe reemplazarse por una foto real del equipo/pacientes antes del lanzamiento, y verificar la licencia de la imagen actual si llegara a publicarse.
+- **Excepción temporal:** el hero usa una foto de stock de referencia (`public/images/hero-familia-3.webp`) mientras no exista fotografía propia. Debe reemplazarse por una foto real del equipo/pacientes antes del lanzamiento, y verificar la licencia de la imagen actual si llegara a publicarse.
 - Fotografía de apoyo (equipo/oficina): grading de color hacia navy/verde para coherencia de marca
 - Todas las imágenes vía `next/image` (lazy loading y dimensiones sin saltos de layout), con `priority` solo en el hero. El optimizador de Vercel está **desactivado** (`images.unoptimized` en `next.config.ts`) para no pagar por transformaciones: **la optimización es manual antes de subir el archivo**.
 - Checklist manual: exportar en WebP o AVIF (JPG solo si no hay alternativa), ancho máximo real de uso (≈ 2× el tamaño en pantalla; hero ≤ 1600 px), calidad 75–80, peso objetivo < 150 KB por imagen (hero < 250 KB), `width`/`height` siempre declarados y `sizes` donde la imagen sea fluida. Los SVG se sirven tal cual.

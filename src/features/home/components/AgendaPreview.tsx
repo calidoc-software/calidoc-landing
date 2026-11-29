@@ -181,7 +181,7 @@ export function AgendaPreview() {
       <div className="rounded-2xl bg-white p-5 shadow-raised">
         <div className="flex items-center justify-between">
           <p className="flex items-center gap-2 text-sm font-semibold text-neutral-900">
-            <CalendarDays size={18} className="text-primary-500" />
+            <CalendarDays size={18} className="text-tertiary-600" />
             Mi agenda · Hoy
           </p>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary-50 px-2.5 py-1 text-xs font-semibold text-secondary-700">

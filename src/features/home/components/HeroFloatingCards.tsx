@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 const tones = {
   success: "bg-secondary-500/10 text-secondary-600",
-  primary: "bg-tertiary-50 text-primary-600",
+  primary: "bg-tertiary-50 text-tertiary-700",
   accent: "bg-accent-500/15 text-accent-600",
 } as const;
 

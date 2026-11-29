@@ -13,7 +13,7 @@ function SpecialtyCard({ specialty }: { specialty: FeaturedSpecialty }) {
       href={`${routes.doctors}?especialidad=${encodeURIComponent(slug)}`}
       className="group/card flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-card transition-shadow duration-300 hover:shadow-raised"
     >
-      <div className="relative aspect-4/3 overflow-hidden bg-linear-to-br from-tertiary-50 to-primary-50">
+      <div className="relative aspect-4/3 overflow-hidden bg-linear-to-br from-tertiary-50 to-tertiary-100">
         {imageUrl ? (
           <Image
             src={imageUrl}
@@ -26,7 +26,7 @@ function SpecialtyCard({ specialty }: { specialty: FeaturedSpecialty }) {
           <Stethoscope
             aria-hidden
             strokeWidth={1.25}
-            className="absolute inset-0 m-auto size-14 text-primary-300"
+            className="absolute inset-0 m-auto size-14 text-tertiary-500"
           />
         )}
       </div>
