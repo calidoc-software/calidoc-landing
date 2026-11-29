@@ -2,33 +2,42 @@ import Image from "next/image";
 import { Container } from "@/shared/layout/Container";
 import { Reveal } from "@/shared/ui/Reveal";
 
+/** El bloque tarda REVEAL_MS en aparecer; luego cada número se activa cada STEP_MS. */
 const REVEAL_MS = 700;
 const STEP_MS = 500;
 
 const steps = [
   {
     title: "Busca tu especialista",
-    description: "Elige especialidad y modalidad.",
-    image: { src: "/images/steps/buscar.webp", width: 356, height: 145 },
+    description: "Elige la especialidad y modalidad.",
+    image: { src: "/images/steps/buscar-marca.webp", width: 356, height: 145 },
   },
   {
-    title: "Elige tu horario",
-    description: "Compara médicos, tarifas y disponibilidad.",
-    image: { src: "/images/steps/horario.webp", width: 316, height: 307 },
+    title: "Compara y elige",
+    description: "Revisa profesionales, precios y horarios.",
+    image: { src: "/images/steps/horario-marca.webp", width: 316, height: 307 },
   },
   {
-    title: "Reserva y paga",
-    description: "Confirma tus datos y paga de forma segura.",
-    image: { src: "/images/steps/pago.webp", width: 339, height: 248 },
+    title: "Reserva tu cita",
+    description: "Confirma tus datos y realiza el pago.",
+    image: { src: "/images/steps/pago-marca.webp", width: 339, height: 248 },
   },
   {
-    title: "Atiéndete",
-    description: "Recibe tu enlace (virtual) o la dirección (presencial).",
-    image: { src: "/images/steps/atencion.webp", width: 382, height: 267 },
+    title: "Recibe tu atención",
+    description: "Conéctate o acude al consultorio.",
+    image: { src: "/images/steps/atencion-marca.webp", width: 382, height: 267 },
   },
 ];
 
+const delay = (ms: number) => ({ transitionDelay: `${ms}ms` });
+
+/** Mitad de línea gris punteada entre dos números; solo visible en escritorio. */
+const dashedLine =
+  "absolute top-1/2 hidden w-1/2 border-t border-dashed border-neutral-300 lg:block";
+
 export function HowItWorks() {
+  const last = steps.length - 1;
+
   return (
     <section
       id="como-funciona"
@@ -37,54 +46,53 @@ export function HowItWorks() {
     >
       <Container>
         <Reveal className="mx-auto max-w-2xl text-center">
-          <p className="inline-block rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-600">
-            Así de simple
-          </p>
-          <h2 id="how-title" className="mt-4 text-3xl sm:text-4xl">
+          <h2 id="how-title" className="text-3xl sm:text-4xl">
             Cómo funciona
           </h2>
           <p className="mt-4 text-lg text-neutral-700">
-            De la búsqueda a tu consulta en cuatro pasos.
+            Tu próxima consulta, en cuatro sencillos pasos.
           </p>
         </Reveal>
 
-        <Reveal className="group mt-12 lg:mt-16">
-          <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <Reveal className="group mt-14 lg:mt-20">
+          <ol className="grid gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map(({ title, description, image }, index) => {
-              const activeAt = `${REVEAL_MS + index * STEP_MS}ms`;
+              const activeAt = REVEAL_MS + index * STEP_MS;
               return (
-                <li key={title}>
+                <li key={title} className="px-4 text-center">
                   <div
-                    className="h-full rounded-2xl border border-neutral-200 bg-white p-6 shadow-card transition-colors duration-500 group-data-visible:border-primary-200"
-                    style={{ transitionDelay: activeAt }}
+                    aria-hidden
+                    className="mx-auto flex size-36 items-center justify-center rounded-full bg-tertiary-50"
                   >
-                    <span className="relative flex size-10 items-center justify-center">
+                    <Image
+                      src={image.src}
+                      alt=""
+                      width={image.width}
+                      height={image.height}
+                      className="h-auto max-h-20 w-auto max-w-[62%]"
+                    />
+                  </div>
+
+                  <div className="relative -mx-4 mt-6 flex justify-center">
+                    {index > 0 && <span aria-hidden className={`${dashedLine} left-0`} />}
+                    {index < last && <span aria-hidden className={`${dashedLine} right-0`} />}
+                    <span className="relative z-10 flex size-9 items-center justify-center">
                       <span
                         aria-hidden
-                        className="absolute inset-0 rounded-full bg-primary-400 opacity-0 group-data-visible:animate-pulse-once"
-                        style={{ animationDelay: activeAt }}
+                        className="absolute inset-0 rounded-full bg-tertiary-400 opacity-0 group-data-visible:animate-pulse-once"
+                        style={{ animationDelay: `${activeAt}ms` }}
                       />
                       <span
-                        className="relative flex size-10 items-center justify-center rounded-full bg-neutral-100 text-base font-bold text-neutral-500 transition-colors duration-500 group-data-visible:bg-primary-100 group-data-visible:text-primary-700"
-                        style={{ transitionDelay: activeAt }}
+                        className="relative flex size-9 items-center justify-center rounded-full bg-neutral-100 text-sm font-bold text-neutral-500 transition-colors duration-500 group-data-visible:bg-tertiary-100 group-data-visible:text-tertiary-800"
+                        style={delay(activeAt)}
                       >
                         {index + 1}
                       </span>
                     </span>
-
-                    <div aria-hidden className="flex h-28 items-center justify-center">
-                      <Image
-                        src={image.src}
-                        alt=""
-                        width={image.width}
-                        height={image.height}
-                        className="h-auto max-h-24 w-auto max-w-[58%]"
-                      />
-                    </div>
-
-                    <h3 className="mt-4 text-lg">{title}</h3>
-                    <p className="mt-2 text-neutral-700">{description}</p>
                   </div>
+
+                  <h3 className="mt-5 text-lg">{title}</h3>
+                  <p className="mx-auto mt-2 max-w-[16rem] text-neutral-700">{description}</p>
                 </li>
               );
             })}
