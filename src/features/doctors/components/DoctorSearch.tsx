@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin, Search, Stethoscope } from "lucide-react";
+import { MapPin, Search, Stethoscope, Video } from "lucide-react";
 import { useState } from "react";
 import { routes } from "@/shared/config/routes";
 import { cn } from "@/shared/lib/utils/cn";
@@ -27,8 +27,8 @@ const defaultCities: SearchOption[] = [
 ];
 
 const modalities = [
-  { value: "virtual", label: "Virtual" },
-  { value: "presencial", label: "Presencial" },
+  { value: "virtual", label: "Virtual", icon: Video },
+  { value: "presencial", label: "Presencial", icon: MapPin },
 ] as const;
 
 type Modality = (typeof modalities)[number]["value"];
@@ -77,7 +77,8 @@ export function DoctorSearch({ specialties, cities = defaultCities }: DoctorSear
                     onChange={() => setModality(option.value)}
                     className="peer sr-only"
                   />
-                  <span className="flex h-9 items-center rounded-full border border-neutral-300 px-4 text-sm font-semibold text-neutral-700 transition-colors duration-200 peer-checked:border-neutral-900 peer-checked:bg-neutral-900 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-500">
+                  <span className="flex h-9 items-center gap-2 rounded-full border border-neutral-200 px-4 text-sm font-medium text-neutral-500 transition-colors duration-200 hover:border-neutral-300 peer-checked:border-neutral-300 peer-checked:bg-neutral-100 peer-checked:font-bold peer-checked:text-neutral-900 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-500">
+                    <option.icon size={16} aria-hidden />
                     {option.label}
                   </span>
                 </label>
