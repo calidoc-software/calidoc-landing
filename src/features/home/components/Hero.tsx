@@ -9,21 +9,6 @@ export function Hero({ search }: { search: ReactNode }) {
       aria-labelledby="hero-title"
       className="relative -mt-[4.5625rem] flex flex-col overflow-hidden lg:min-h-[90svh] bg-neutral-50 lg:-mt-[5.5625rem]"
     >
-      <svg
-        aria-hidden
-        viewBox="0 0 540 160"
-        className="pointer-events-none absolute bottom-0 left-0 w-[min(40vw,38rem)] text-tertiary-200"
-      >
-        <defs>
-          <linearGradient id="hero-blob" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="currentColor" stopOpacity="0.3" />
-            <stop offset="0.55" stopColor="currentColor" stopOpacity="0.14" />
-            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path fill="url(#hero-blob)" d="M0 10C70 50 150 78 230 76C320 74 430 104 540 152V160H0Z" />
-      </svg>
-
       <Container className="relative z-10 flex flex-1 flex-col pt-28 lg:min-h-160 lg:pt-32">
         <div className="relative z-20 mx-auto w-full max-w-3xl">{search}</div>
 
@@ -33,7 +18,7 @@ export function Hero({ search }: { search: ReactNode }) {
             className="animate-rise max-w-3xl text-4xl font-bold sm:text-6xl lg:max-w-2xl lg:text-6xl"
           >
             Encuentra al{" "}
-            <span className="box-decoration-clone bg-linear-to-r from-primary-600 via-primary-500 to-primary-400 bg-clip-text text-transparent">
+            <span className="box-decoration-clone bg-linear-to-r from-tertiary-700 to-tertiary-500 bg-clip-text text-transparent">
               especialista ideal
             </span>
             , estés donde estés.
@@ -47,13 +32,14 @@ export function Hero({ search }: { search: ReactNode }) {
 
       <div className="relative mt-6 aspect-[1376/768] [mask-image:linear-gradient(to_bottom,transparent,black_18%)] lg:absolute lg:right-0 lg:bottom-0 lg:mt-0 lg:w-[min(72%,1280px)] lg:[mask-composite:intersect] lg:[mask-image:linear-gradient(to_right,transparent_10%,black_40%),linear-gradient(to_bottom,transparent,black_12%)]">
         <Image
-          src="/images/hero-familia.webp"
+          src="/images/hero-familia-3.webp"
           alt="Madre e hija sonriendo y saludando por videollamada a una médica en la pantalla de un laptop"
           fill
           priority
           sizes="(min-width: 1024px) min(72vw, 1280px), 100vw"
-          className="animate-discover object-cover"
+          className="animate-discover object-cover saturate-[0.92] contrast-[0.97]"
         />
+        <div aria-hidden className="absolute inset-0 bg-white/15" />
       </div>
 
       <HeroFloatingCards />
