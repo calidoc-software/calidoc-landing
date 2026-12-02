@@ -22,7 +22,7 @@ function FloatingCard({
 }) {
   return (
     <div
-      className={`absolute flex w-[14.5rem] items-center gap-3 rounded-2xl py-3 pr-5 pl-3 will-change-transform bg-white shadow-card ${className}`}
+      className={`absolute flex w-[14.5rem] items-center gap-3 rounded-2xl py-3 pr-5 pl-3 bg-white/75 shadow-card backdrop-blur-sm will-change-transform ${className}`}
     >
       <span
         className={`flex size-10 shrink-0 items-center justify-center rounded-full ${tones[tone]}`}

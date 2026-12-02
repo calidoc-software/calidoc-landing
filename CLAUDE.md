@@ -181,7 +181,7 @@ Principio rector: **90% del sitio es una interfaz limpia, blanca/neutral, funcio
 
 ### Reglas duras (no negociables sin discutirlo explícitamente)
 
-- **NO** aplicar `backdrop-filter: blur()` en ningún elemento de la landing: ni el header ni las tarjetas flotantes del hero lo usan. Todo es sólido. Cualquier uso requiere discutirlo explícitamente.
+- **NO** aplicar `backdrop-filter: blur()` fuera de las 3 tarjetas flotantes de confianza del hero, que son los únicos elementos con blur de toda la landing y lo usan sutil (`backdrop-blur-sm` sobre `bg-white/75`). El header y todo lo demás es sólido. Cualquier otro uso requiere discutirlo explícitamente.
 - **NO** usar imágenes de fondo (PNG/JPG) para gradientes — todo mesh/gradient del hero es `radial-gradient()`/`conic-gradient()` en CSS puro.
 - **NO** aplicar glass o gradiente a secciones completas de contenido largo (listados de doctores, resultados de búsqueda, formularios). Esas secciones son fondo sólido, plano, de máxima legibilidad.
 - **NO** usar librerías de animación pesadas (GSAP, Framer Motion completo) solo para scroll-reveal — usar CSS scroll-driven animations (`animation-timeline`) o `IntersectionObserver` nativo dentro de un Client Component ligero.
