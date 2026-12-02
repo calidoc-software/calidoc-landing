@@ -24,8 +24,8 @@ export function Hero({ search }: { search: ReactNode }) {
             , estés donde estés.
           </h1>
           <p className="animate-rise mt-8 max-w-xl text-lg leading-7 text-neutral-700 sm:text-xl sm:leading-8 lg:max-w-md [animation-delay:140ms]">
-            Agenda consultas virtuales o presenciales con profesionales de salud de confianza, de
-            forma sencilla y rápida.
+            Encuentra profesionales de salud de confianza y reserva tu cita virtual o presencial al
+            instante.
           </p>
         </div>
       </Container>
