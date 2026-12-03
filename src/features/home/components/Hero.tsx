@@ -18,7 +18,7 @@ export function Hero({ search }: { search: ReactNode }) {
             className="animate-rise max-w-3xl text-4xl font-bold sm:text-6xl lg:max-w-2xl lg:text-6xl"
           >
             Encuentra al{" "}
-            <span className="box-decoration-clone bg-linear-to-r from-tertiary-700 to-tertiary-500 bg-clip-text text-transparent">
+            <span className="box-decoration-clone bg-linear-to-r from-[#0098e0] via-tertiary-600 to-secondary-500 bg-clip-text text-transparent forced-colors:bg-none forced-colors:text-[CanvasText]">
               especialista ideal
             </span>
             , estés donde estés.
@@ -32,14 +32,13 @@ export function Hero({ search }: { search: ReactNode }) {
 
       <div className="relative mt-6 aspect-[1376/768] [mask-image:linear-gradient(to_bottom,transparent,black_18%)] lg:absolute lg:right-0 lg:bottom-0 lg:mt-0 lg:w-[min(72%,1280px)] lg:[mask-composite:intersect] lg:[mask-image:linear-gradient(to_right,transparent_10%,black_40%),linear-gradient(to_bottom,transparent,black_12%)]">
         <Image
-          src="/images/hero-familia-3.webp"
+          src="/images/hero-familia-4.webp"
           alt="Madre e hija sonriendo y saludando por videollamada a una médica en la pantalla de un laptop"
           fill
           priority
           sizes="(min-width: 1024px) min(72vw, 1280px), 100vw"
-          className="animate-discover object-cover saturate-[0.92] contrast-[0.97]"
+          className="animate-discover object-cover"
         />
-        <div aria-hidden className="absolute inset-0 bg-white/15" />
       </div>
 
       <HeroFloatingCards />
