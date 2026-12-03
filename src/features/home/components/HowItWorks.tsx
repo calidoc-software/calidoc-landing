@@ -1,43 +1,25 @@
-import Image from "next/image";
+import type { CSSProperties } from "react";
 import { Container } from "@/shared/layout/Container";
 import { Reveal } from "@/shared/ui/Reveal";
-
-/** El bloque tarda REVEAL_MS en aparecer; luego cada número se activa cada STEP_MS. */
-const REVEAL_MS = 700;
-const STEP_MS = 500;
+import { AppointmentStory } from "./AppointmentStory";
 
 const steps = [
-  {
-    title: "Busca tu especialista",
-    description: "Elige la especialidad y modalidad.",
-    image: { src: "/images/steps/buscar-marca.webp", width: 356, height: 145 },
-  },
-  {
-    title: "Compara y elige",
-    description: "Revisa profesionales, precios y horarios.",
-    image: { src: "/images/steps/horario-marca.webp", width: 316, height: 307 },
-  },
-  {
-    title: "Reserva tu cita",
-    description: "Confirma tus datos y realiza el pago.",
-    image: { src: "/images/steps/pago-marca.webp", width: 339, height: 248 },
-  },
-  {
-    title: "Recibe tu atención",
-    description: "Conéctate o acude al consultorio.",
-    image: { src: "/images/steps/atencion-marca.webp", width: 382, height: 267 },
-  },
+  { title: "Busca tu especialista", description: "Elige la especialidad y modalidad." },
+  { title: "Compara y elige", description: "Revisa profesionales, precios y horarios." },
+  { title: "Reserva tu cita", description: "Confirma tus datos y realiza el pago." },
+  { title: "Recibe tu atención", description: "Conéctate o acude al consultorio." },
 ];
 
-const delay = (ms: number) => ({ transitionDelay: `${ms}ms` });
+/** El bloque tarda ~700 ms en aparecer; luego se activa el primer paso y cada STEP_MS el siguiente. */
+const START_MS = 500;
+const STEP_MS = 650;
+/** El trazo hacia el siguiente número arranca poco después de activarse el actual. */
+const LINE_OFFSET_MS = 200;
 
-/** Mitad de línea gris punteada entre dos números; solo visible en escritorio. */
-const dashedLine =
-  "absolute top-1/2 hidden w-1/2 border-t border-dashed border-neutral-300 lg:block";
+/** Retardo de cada transición, vía `--d`. Sin JS (`scripting: none`) todo queda ya en su estado final. */
+const delayVar = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 export function HowItWorks() {
-  const last = steps.length - 1;
-
   return (
     <section
       id="como-funciona"
@@ -45,59 +27,56 @@ export function HowItWorks() {
       className="scroll-mt-24 bg-white py-20 lg:py-28"
     >
       <Container>
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <h2 id="how-title" className="text-3xl sm:text-4xl">
-            Cómo funciona
-          </h2>
-          <p className="mt-4 text-lg text-neutral-700">
-            Tu próxima consulta, en cuatro sencillos pasos.
-          </p>
-        </Reveal>
+        <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+          <Reveal className="group lg:order-2">
+            <p className="mb-4 text-sm font-bold tracking-wide text-tertiary-700 uppercase">
+              Cómo funciona
+            </p>
+            <h2 id="how-title" className="max-w-lg text-3xl sm:text-4xl lg:text-5xl">
+              Tu próxima consulta <span className="text-tertiary-600">empieza aquí.</span>
+            </h2>
+            <p className="mt-5 text-lg text-neutral-700">
+              Cuidar de tu salud ahora es más sencillo.
+            </p>
+            <ol className="mt-9">
+              {steps.map(({ title, description }, index) => {
+                const activeAt = START_MS + index * STEP_MS;
+                const isLast = index === steps.length - 1;
+                return (
+                  <li key={title} className={`relative flex gap-5 ${isLast ? "" : "pb-9"}`}>
+                    <span
+                      aria-hidden
+                      style={delayVar(activeAt)}
+                      className={`relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full bg-tertiary-100 text-sm font-bold text-tertiary-800 transition-colors duration-500 delay-(--d) motion-reduce:delay-0 [@media(scripting:enabled)]:group-[:not([data-visible])]:bg-neutral-100 [@media(scripting:enabled)]:group-[:not([data-visible])]:text-neutral-500`}
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
 
-        <Reveal className="group mt-14 lg:mt-20">
-          <ol className="grid gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map(({ title, description, image }, index) => {
-              const activeAt = REVEAL_MS + index * STEP_MS;
-              return (
-                <li key={title} className="px-4 text-center">
-                  <div
-                    aria-hidden
-                    className="mx-auto flex size-36 items-center justify-center rounded-full bg-tertiary-50"
-                  >
-                    <Image
-                      src={image.src}
-                      alt=""
-                      width={image.width}
-                      height={image.height}
-                      className="h-auto max-h-20 w-auto max-w-[62%]"
-                    />
-                  </div>
-
-                  <div className="relative -mx-4 mt-6 flex justify-center">
-                    {index > 0 && <span aria-hidden className={`${dashedLine} left-0`} />}
-                    {index < last && <span aria-hidden className={`${dashedLine} right-0`} />}
-                    <span className="relative z-10 flex size-9 items-center justify-center">
+                    {!isLast && (
                       <span
                         aria-hidden
-                        className="absolute inset-0 rounded-full bg-tertiary-400 opacity-0 group-data-visible:animate-pulse-once"
-                        style={{ animationDelay: `${activeAt}ms` }}
-                      />
-                      <span
-                        className="relative flex size-9 items-center justify-center rounded-full bg-neutral-100 text-sm font-bold text-neutral-500 transition-colors duration-500 group-data-visible:bg-tertiary-100 group-data-visible:text-tertiary-800"
-                        style={delay(activeAt)}
+                        className="absolute top-12 bottom-1 left-5 w-px -translate-x-1/2 overflow-hidden bg-neutral-200"
                       >
-                        {index + 1}
+                        <span
+                          style={delayVar(activeAt + LINE_OFFSET_MS)}
+                          className={`absolute inset-0 origin-top bg-tertiary-400 transition-transform duration-[450ms] ease-out-soft delay-(--d) motion-reduce:delay-0 [@media(scripting:enabled)]:group-[:not([data-visible])]:scale-y-0`}
+                        />
                       </span>
-                    </span>
-                  </div>
+                    )}
 
-                  <h3 className="mt-5 text-lg">{title}</h3>
-                  <p className="mx-auto mt-2 max-w-[16rem] text-neutral-700">{description}</p>
-                </li>
-              );
-            })}
-          </ol>
-        </Reveal>
+                    <div className="pt-1.5">
+                      <h3 className="text-lg">{title}</h3>
+                      <p className="mt-1 text-sm text-neutral-700 sm:text-base">{description}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </Reveal>
+          <div className="lg:order-1">
+            <AppointmentStory />
+          </div>
+        </div>
       </Container>
     </section>
   );
