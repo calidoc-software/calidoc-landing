@@ -155,6 +155,7 @@ Flujo permitido: `app → features → shared`. Nunca al revés.
 - **Server Component por defecto**; `'use client'` solo en el componente hoja que lo necesita.
 - **Co-ubicación**: un componente usado por un solo feature vive en ese feature; solo sube a `shared/ui` cuando lo usa un segundo dominio.
 - **Mutaciones** = Server Actions en `actions/` (validan con el schema zod del feature antes de llamar a la API).
+- **Estilos: Tailwind primero.** Las clases de utilidad van en el JSX y los tokens/keyframes reutilizables en `theme.css`. Solo si un componente tiene CSS complejo que Tailwind no expresa bien (selectores anidados extensos, múltiples keyframes propios, `@supports`/`@container` elaborados), se co-ubica un CSS Module (`Foo.module.css`) junto al componente, para no engordar `globals.css` ni `theme.css` con estilos de un solo uso. No usar CSS Modules para lo que Tailwind resuelve en pocas clases, y usar siempre los tokens del tema (`var(--color-*)`), nunca valores de color sueltos.
 - **Tests** junto al archivo (`Foo.test.tsx`).
 
 ---
@@ -258,7 +259,7 @@ Todos los campos (`TextField`, `PasswordField`, `OtpField`) usan el radio `round
 
 - Ilustraciones custom en duotono con gradiente celeste→verde (hero, estados vacíos, onboarding) — nunca stock genérico tipo "doctor sonriendo con bata blanca"
 - Fotografía real obligatoria en perfiles de especialistas (no negociable para conversión en salud)
-- **Excepción temporal:** el hero usa una foto de stock de referencia (`public/images/hero-familia-3.webp`) mientras no exista fotografía propia. Debe reemplazarse por una foto real del equipo/pacientes antes del lanzamiento, y verificar la licencia de la imagen actual si llegara a publicarse.
+- **Excepción temporal:** el hero usa una foto de stock de referencia (`public/images/hero-familia-4.webp`) mientras no exista fotografía propia. Debe reemplazarse por una foto real del equipo/pacientes antes del lanzamiento, y verificar la licencia de la imagen actual si llegara a publicarse.
 - Fotografía de apoyo (equipo/oficina): grading de color hacia navy/verde para coherencia de marca
 - Todas las imágenes vía `next/image` (lazy loading y dimensiones sin saltos de layout), con `priority` solo en el hero. El optimizador de Vercel está **desactivado** (`images.unoptimized` en `next.config.ts`) para no pagar por transformaciones: **la optimización es manual antes de subir el archivo**.
 - Checklist manual: exportar en WebP o AVIF (JPG solo si no hay alternativa), ancho máximo real de uso (≈ 2× el tamaño en pantalla; hero ≤ 1600 px), calidad 75–80, peso objetivo < 150 KB por imagen (hero < 250 KB), `width`/`height` siempre declarados y `sizes` donde la imagen sea fluida. Los SVG se sirven tal cual.
