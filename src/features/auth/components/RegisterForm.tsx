@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { routes } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/Button";
-import { PasswordField } from "@/shared/ui/PasswordField";
 import { TextField } from "@/shared/ui/TextField";
 import { startRegistration } from "../actions/start-registration";
 import { type RegisterField, registerSchema } from "../schemas/register.schema";
 import { GoogleButton } from "./GoogleButton";
+import { NewPasswordField } from "./NewPasswordField";
 
 type FieldErrors = Partial<Record<RegisterField, string>>;
 
@@ -95,11 +95,10 @@ export function RegisterForm() {
           required
           {...bind("correo")}
         />
-        <PasswordField
+        <NewPasswordField
+          revealOnFocus
           label="Contraseña"
-          autoComplete="new-password"
           placeholder="Crea una contraseña"
-          hint="Mínimo 8 caracteres."
           required
           {...bind("contrasena")}
         />
