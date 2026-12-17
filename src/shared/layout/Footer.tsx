@@ -108,11 +108,11 @@ export function Footer() {
               className="inline-flex rounded-md"
             >
               <Image
-                src="/logos/logo.png"
+                src="/logos/logotype.svg"
                 alt=""
-                width={501}
-                height={200}
-                className="h-12 w-auto"
+                width={500}
+                height={158}
+                className="h-10 w-auto"
               />
             </Link>
             <p className="mt-4 max-w-xs text-neutral-500">

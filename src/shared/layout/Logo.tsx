@@ -13,11 +13,11 @@ export function Logo() {
         className="h-11 w-auto md:hidden"
       />
       <Image
-        src="/logos/logo.png"
+        src="/logos/logotype.svg"
         alt=""
-        width={501}
-        height={200}
-        className="hidden h-12 w-auto md:block lg:h-14"
+        width={500}
+        height={158}
+        className="hidden h-10 w-auto md:block lg:h-12"
       />
     </Link>
   );
