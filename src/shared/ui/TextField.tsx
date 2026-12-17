@@ -9,7 +9,15 @@ export type TextFieldProps = Omit<ComponentProps<"input">, "id"> & {
   trailing?: ReactNode;
 };
 
-export function TextField({ label, error, hint, trailing, className, ...props }: TextFieldProps) {
+export function TextField({
+  label,
+  error,
+  hint,
+  trailing,
+  className,
+  "aria-describedby": describedBy,
+  ...props
+}: TextFieldProps) {
   const id = useId();
   const messageId = `${id}-message`;
   const message = error ?? hint;
@@ -23,7 +31,9 @@ export function TextField({ label, error, hint, trailing, className, ...props }:
         <input
           id={id}
           aria-invalid={error ? true : undefined}
-          aria-describedby={message ? messageId : undefined}
+          aria-describedby={
+            [message ? messageId : undefined, describedBy].filter(Boolean).join(" ") || undefined
+          }
           className={cn(
             "h-11 w-full rounded-field border bg-white px-3.5 text-base text-neutral-900 transition-colors duration-200 placeholder:text-neutral-400 focus:outline-none focus-visible:outline-none disabled:bg-neutral-100",
             error

@@ -10,4 +10,8 @@ export const AuthErrorCode = {
   ProviderTokenInvalid: "AUTH_PROVIDER_TOKEN_INVALID",
   ExternalAccountNotFound: "AUTH_EXTERNAL_ACCOUNT_NOT_FOUND",
   EmailNotVerifiedProvider: "AUTH_EMAIL_NOT_VERIFIED_PROVIDER",
+  ResetLimitReached: "AUTH_RESET_LIMIT_REACHED",
+  ResetTokenInvalid: "AUTH_RESET_TOKEN_INVALID",
+  ResetTokenExpired: "AUTH_RESET_TOKEN_EXPIRED",
+  ResetTokenUsed: "AUTH_RESET_TOKEN_USED",
 } as const;

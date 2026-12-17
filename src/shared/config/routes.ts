@@ -8,6 +8,8 @@ export const routes = {
   login: "/login",
   register: "/registro",
   registerVerify: "/registro/verificar",
+  forgotPassword: "/recuperar-contrasena",
+  resetPassword: "/restablecer-contrasena",
   myAppointments: "/mis-citas",
   terms: "/terminos",
   privacy: "/privacidad",

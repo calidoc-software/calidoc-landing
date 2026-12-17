@@ -84,6 +84,8 @@ src/
 │   │   ├── login/page.tsx
 │   │   └── verificar/page.tsx            # (legacy) magic link / OTP de login
 │   │   registro/page.tsx · registro/verificar/page.tsx   # alta de paciente: formulario → código OTP de 6 dígitos
+│   │   recuperar-contrasena/page.tsx     # pide el enlace por correo (?source=landing|portal, por defecto landing)
+│   │   restablecer-contrasena/page.tsx   # nueva contraseña con ?token= (enlace del correo de calidoc-api)
 │   │
 │   ├── api/
 │   │   ├── auth/[...nextauth]/route.ts   # Auth.js

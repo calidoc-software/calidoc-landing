@@ -114,6 +114,12 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
           required
           {...bind("contrasena")}
         />
+        <Link
+          href={routes.forgotPassword}
+          className="-mt-1 self-end text-sm font-semibold text-primary-500 hover:text-primary-400 hover:underline active:text-primary-600"
+        >
+          ¿Olvidaste tu contraseña?
+        </Link>
         {formError && (
           <p
             role="alert"
