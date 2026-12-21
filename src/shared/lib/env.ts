@@ -10,6 +10,12 @@ const schema = z.object({
     (value) => (value === "" ? undefined : value),
     z.string().min(1).optional(),
   ),
+  // API key de Geoapify (autocompletado de direcciones). Pública: se usa en el navegador y se
+  // protege restringiéndola por referente HTTP en Geoapify. Si falta, el buscador muestra un aviso.
+  NEXT_PUBLIC_GEOAPIFY_API_KEY: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().min(1).optional(),
+  ),
 });
 
 // Next solo reemplaza accesos literales a `process.env.NEXT_PUBLIC_*`, por eso cada
@@ -18,6 +24,7 @@ const parsed = schema.safeParse({
   NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
   NEXT_PUBLIC_CULQI_PUBLIC_KEY: process.env.NEXT_PUBLIC_CULQI_PUBLIC_KEY,
   NEXT_PUBLIC_GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+  NEXT_PUBLIC_GEOAPIFY_API_KEY: process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY,
 });
 
 if (!parsed.success) {

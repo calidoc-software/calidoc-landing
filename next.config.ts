@@ -11,6 +11,9 @@ const culqi = "https://*.culqi.com";
 const google = "https://accounts.google.com/gsi/";
 const googleScript = "https://accounts.google.com/gsi/client";
 const googleStyle = "https://accounts.google.com/gsi/style";
+// Mapas: estilo, teselas, glifos y sprites de OpenFreeMap (MapLibre los pide con fetch y dibuja
+// en un worker blob:) y autocompletado de direcciones de Geoapify.
+const maps = "https://tiles.openfreemap.org https://api.geoapify.com";
 
 // CSP sin nonces para conservar SSG/ISR (un nonce obliga a renderizar todo de forma dinámica).
 // Cada origen de terceros nuevo (analytics, mapas, CDN de imágenes…) se agrega aquí de forma explícita.
@@ -20,8 +23,9 @@ const csp = [
   `style-src 'self' 'unsafe-inline' ${googleStyle}`,
   `img-src 'self' blob: data: ${apiOrigin} ${culqi}`,
   "font-src 'self'",
-  `connect-src 'self' ${apiOrigin} ${culqi} ${google}`,
+  `connect-src 'self' ${apiOrigin} ${culqi} ${google} ${maps}`,
   `frame-src ${culqi} ${google}`,
+  "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
