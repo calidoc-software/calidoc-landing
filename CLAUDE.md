@@ -247,15 +247,23 @@ Convención de hover/active: **hover aclara (400), active oscurece (600)** — n
 
 Todos los campos (`TextField`, `PasswordField`, `OtpField`) usan el radio `rounded-field` (6 px): serio y sobrio, nunca pill ni `rounded-xl`. Borde fino `neutral-300`, foco `primary-500` con halo tenue y error `error-600`. Cualquier campo nuevo reutiliza ese token.
 
+Los botones y controles de selección del buscador y de los modales (chips de filtro, fechas, horarios, "Cancelar"/"Ver resultados", "Continuar") usan `rounded-control` (10 px, como en Penpot): `Button` con `shape="control"`. La forma pill (`rounded-full`, por defecto en `Button`) queda para los CTA del sitio.
+
 ### Neutrales — qué va dónde
 
 `50/100` fondos de página y disabled · `200` bordes de cards/separadores · `300` bordes de inputs/placeholders de skeleton · `400` texto placeholder · `500` texto secundario/metadata · `700` texto de párrafo estándar · `900` títulos/alto énfasis.
 
 ### Tipografía
 
-- **Una sola familia: `Plus Jakarta Sans`** para headings y body/UI. Headings en peso 800 con `letter-spacing: -0.035em` e interlineado 1.1; body en peso 500 con interlineado 1.6. Se descartó `Baloo 2` (redondeada, resta seriedad en salud) e Inter (default genérico)
+- **Una sola familia: `Inter Tight`** para headings y body/UI, la misma de los diseños de Penpot. Es angosta y sobria: permite densidad (listados, cards, filtros) sin que el texto se sienta grande. Se descartaron `Baloo 2` (redondeada, resta seriedad en salud) y `Plus Jakarta Sans` (ancha y pesada: con el mismo tamaño en px la interfaz se sentía saturada).
+- **Jerarquía suave, que no todo compita por la atención:**
+  - Headings: peso **600**, `letter-spacing: -0.015em`, interlineado 1.2.
+  - Body: peso **400**, interlineado 1.5. El texto de acompañamiento (subtítulos, especialidad, direcciones, metadata) queda en 400 y `neutral-500`.
+  - `font-medium` (500) para controles y etiquetas interactivas (chips, botones, horarios); `font-semibold` (600) para lo que debe destacar (nombres, precios, enlaces de acción). **No usar `font-bold` ni `font-extrabold`.**
+  - Interlineado 1.5 solo para párrafos; en etiquetas de una línea dentro de cards, usar `leading-tight`/`leading-snug`.
+- Escala de referencia en la búsqueda: h1 28 px · nombre del doctor 18 px · texto de card 14 px · metadata y horarios 13 px.
 - Cargarla vía `next/font/google` (no CDN externo) para evitar layout shift y mejorar performance
-- Nunca usar Inter ni una sans genérica de sistema como default
+- Nunca usar una sans genérica de sistema como default
 
 ### Estilo de imágenes
 
@@ -268,9 +276,9 @@ Todos los campos (`TextField`, `PasswordField`, `OtpField`) usan el radio `round
 
 ### Dónde viven los tokens
 
-- `src/styles/theme.css` es la **única fuente** de tokens (`@theme`): paleta, semánticos, radios, sombras (`shadow-card`, `shadow-raised`, `shadow-glow`), easing (`ease-out-soft`) y fuentes. Borra la paleta por defecto de Tailwind (`--color-*: initial`), así que solo existen los colores de marca.
-- `src/styles/globals.css` importa Tailwind y el tema, y define la base: fondo `neutral-50`, texto `neutral-700`, headings en `font-heading` (Plus Jakarta Sans 800, tracking ajustado), foco visible, `::selection`, `prefers-reduced-motion` y la utilidad `reveal` (scroll-driven, con `@supports`).
-- Las fuentes se cargan con `next/font/google` en `app/layout.tsx` y exponen `--font-jakarta`.
+- `src/styles/theme.css` es la **única fuente** de tokens (`@theme`): paleta, semánticos, radios, sombras (`shadow-soft` para cards de listados densos, `shadow-card`, `shadow-raised`, `shadow-glow`), easing (`ease-out-soft`) y fuentes. Borra la paleta por defecto de Tailwind (`--color-*: initial`), así que solo existen los colores de marca.
+- `src/styles/globals.css` importa Tailwind y el tema, y define la base: fondo `neutral-50`, texto `neutral-700`, headings en `font-heading` (Inter Tight 600, tracking ajustado), foco visible, `::selection`, `prefers-reduced-motion` y la utilidad `reveal` (scroll-driven, con `@supports`).
+- Las fuentes se cargan con `next/font/google` en `app/layout.tsx` y exponen `--font-inter-tight`.
 - **Sin dark mode**: el sitio es solo claro. No hay `dark:` ni tokens `dark-*`. Si se reintroduce, se agrega con `@custom-variant dark`.
 - No existe `tailwind.config.js`; no volver a crearlo.
 
