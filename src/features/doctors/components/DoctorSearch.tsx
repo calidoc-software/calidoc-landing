@@ -11,20 +11,9 @@ export type { SearchOption };
 
 type DoctorSearchProps = {
   specialties: SearchOption[];
-  cities?: SearchOption[];
+  /** Departamentos del Perú (`getDepartments`): la ciudad del buscador. */
+  cities: SearchOption[];
 };
-
-// Datos de ejemplo mientras no exista el endpoint de ciudades de calidoc-api.
-const defaultCities: SearchOption[] = [
-  { value: "lima", label: "Lima" },
-  { value: "arequipa", label: "Arequipa" },
-  { value: "trujillo", label: "Trujillo" },
-  { value: "chiclayo", label: "Chiclayo" },
-  { value: "piura", label: "Piura" },
-  { value: "cusco", label: "Cusco" },
-  { value: "huancayo", label: "Huancayo" },
-  { value: "iquitos", label: "Iquitos" },
-];
 
 const modalities = [
   { value: "virtual", label: "Virtual", icon: Video },
@@ -33,7 +22,7 @@ const modalities = [
 
 type Modality = (typeof modalities)[number]["value"];
 
-export function DoctorSearch({ specialties, cities = defaultCities }: DoctorSearchProps) {
+export function DoctorSearch({ specialties, cities }: DoctorSearchProps) {
   const [modality, setModality] = useState<Modality>("virtual");
   const inPerson = modality === "presencial";
 

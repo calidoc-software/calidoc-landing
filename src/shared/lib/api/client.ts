@@ -6,7 +6,9 @@ const DEFAULT_TIMEOUT_MS = 10_000;
 const MAX_GET_RETRIES = 2;
 const RETRYABLE_STATUS = new Set([502, 503, 504]);
 
-type QueryValue = string | number | boolean | null | undefined;
+type QueryScalar = string | number | boolean | null | undefined;
+/** Un arreglo se envía como parámetro repetido (`?ids=a&ids=b`), el formato que enlaza ASP.NET. */
+type QueryValue = QueryScalar | readonly QueryScalar[];
 
 export type ApiRequestOptions = Omit<RequestInit, "body" | "method"> & {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -23,7 +25,9 @@ type RequestExtras = Omit<ApiRequestOptions, "method" | "body">;
 function buildUrl(path: string, query?: ApiRequestOptions["query"]): string {
   const url = new URL(`${API_PREFIX}${path}`, env.NEXT_PUBLIC_API_BASE_URL);
   for (const [key, value] of Object.entries(query ?? {})) {
-    if (value !== undefined && value !== null) url.searchParams.set(key, String(value));
+    for (const item of Array.isArray(value) ? value : [value]) {
+      if (item !== undefined && item !== null) url.searchParams.append(key, String(item));
+    }
   }
   return url.toString();
 }

@@ -59,12 +59,16 @@
 
   --radius-sm: 0.375rem;
   --radius-field: 0.375rem;
+  /* Botones y controles de selección del buscador y la agenda (Penpot: radio 10). */
+  --radius-control: 0.625rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
   --radius-2xl: 1.5rem;
 
   --shadow-card: 0 1px 2px rgb(2 25 44 / 0.04), 0 4px 16px rgb(2 25 44 / 0.06);
+  /* Más sutil que card: listados densos (cards de doctores), donde el borde ya separa. */
+  --shadow-soft: 0 1px 2px rgb(2 25 44 / 0.03), 0 2px 8px rgb(2 25 44 / 0.03);
   --shadow-raised: 0 2px 4px rgb(2 25 44 / 0.05), 0 12px 32px rgb(2 25 44 / 0.1);
   --shadow-glow: 0 8px 24px rgb(37 99 235 / 0.28);
 

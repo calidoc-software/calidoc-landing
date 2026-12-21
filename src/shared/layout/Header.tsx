@@ -4,7 +4,7 @@ import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { type ReactNode, useEffect, useRef, useState, useTransition } from "react";
 import { routes } from "@/shared/config/routes";
 import { revokeSession } from "@/shared/lib/auth/logout";
 import { cn } from "@/shared/lib/utils/cn";
@@ -22,7 +22,15 @@ const navLinks = [
 const navLinkStyles =
   "rounded-md px-1 py-1.5 text-[0.9375rem] font-semibold text-neutral-700 transition-colors duration-200 hover:text-primary-600";
 
-export function Header() {
+type HeaderProps = {
+  /**
+   * Variante de búsqueda (página de resultados): el header es siempre sólido, este contenido ocupa
+   * el lugar de la navegación (en móvil, una segunda fila) y la cuenta queda en un solo enlace.
+   */
+  search?: ReactNode;
+};
+
+export function Header({ search }: HeaderProps) {
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -61,7 +69,7 @@ export function Header() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  const solid = scrolled || open;
+  const solid = Boolean(search) || scrolled || open;
 
   return (
     <>
@@ -72,16 +80,25 @@ export function Header() {
           solid ? "border-neutral-200 bg-white" : "border-transparent bg-transparent",
         )}
       >
-        <Container className="flex h-[4.5rem] items-center justify-between gap-8 py-3 lg:h-[5.5rem]">
+        <Container
+          className={cn(
+            "flex h-[4.5rem] items-center justify-between gap-8 py-3",
+            !search && "lg:h-[5.5rem]",
+          )}
+        >
           <Logo />
 
-          <nav aria-label="Principal" className="hidden items-center gap-7 md:flex">
-            {navLinks.map((link) => (
-              <Link key={link.href} href={link.href} className={navLinkStyles}>
-                {link.label}
-              </Link>
-            ))}
-          </nav>
+          {search ? (
+            <div className="hidden min-w-0 flex-1 justify-center md:flex">{search}</div>
+          ) : (
+            <nav aria-label="Principal" className="hidden items-center gap-7 md:flex">
+              {navLinks.map((link) => (
+                <Link key={link.href} href={link.href} className={navLinkStyles}>
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          )}
 
           {user ? (
             <div className="hidden md:block">
@@ -96,12 +113,20 @@ export function Header() {
               )}
               aria-hidden={status === "loading"}
             >
-              <Link href={routes.register} className={navLinkStyles}>
-                Crear cuenta
-              </Link>
-              <ButtonLink href={routes.login} variant="soft" size="lg">
-                Iniciar sesión
-              </ButtonLink>
+              {search ? (
+                <Link href={routes.login} className={navLinkStyles}>
+                  Iniciar sesión
+                </Link>
+              ) : (
+                <>
+                  <Link href={routes.register} className={navLinkStyles}>
+                    Crear cuenta
+                  </Link>
+                  <ButtonLink href={routes.login} variant="soft" size="lg">
+                    Iniciar sesión
+                  </ButtonLink>
+                </>
+              )}
             </div>
           )}
 
@@ -116,6 +141,8 @@ export function Header() {
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
         </Container>
+
+        {search && <Container className="flex pb-3 md:hidden">{search}</Container>}
 
         {open && (
           <div id="menu-movil" className="border-t border-neutral-200 md:hidden">
