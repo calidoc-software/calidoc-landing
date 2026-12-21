@@ -8,14 +8,18 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { routes } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/Button";
 import { OtpField } from "@/shared/ui/OtpField";
+import { PasswordField } from "@/shared/ui/PasswordField";
 import { TextField } from "@/shared/ui/TextField";
+import { login } from "../actions/login";
 import { completeAccount, requestAccessCode, verifyAccessCode } from "../actions/patient-access";
+import { type LoginField, loginSchema } from "../schemas/login.schema";
 import { OTP_LENGTH } from "../schemas/otp.schema";
 import type { CompleteAccountField } from "../schemas/patient-access.schema";
 import { GoogleButton } from "./GoogleButton";
 
 type Step =
-  | { name: "email" }
+  | { name: "email"; email?: string }
+  | { name: "password"; email: string }
   | { name: "code"; email: string; resendAt: number }
   | { name: "account"; email: string };
 
@@ -63,7 +67,8 @@ const formatCountdown = (seconds: number) =>
 /**
  * Acceso del paciente sin contraseña (Penpot 06 → 07 → 08): correo, código de 6 dígitos y, si el
  * correo no tiene cuenta, sus datos. Al terminar la sesión queda iniciada en el servidor y la página
- * se vuelve a renderizar con ella. Google y contraseña se habilitan en la siguiente fase.
+ * se vuelve a renderizar con ella. Con contraseña (Penpot 11) se entra directo, sin código. Google
+ * se habilita en la siguiente fase.
  */
 export function PatientAccessFlow() {
   const [step, setStep] = useState<Step>({ name: "email" });
@@ -91,9 +96,21 @@ export function PatientAccessFlow() {
     return (
       <EmailStep
         titleRef={titleRef}
+        initialEmail={step.email}
+        onPassword={(email) => setStep({ name: "password", email })}
         onSent={(email, resendAfterSeconds) =>
           setStep({ name: "code", email, resendAt: Date.now() + resendAfterSeconds * 1000 })
         }
+      />
+    );
+  }
+  if (step.name === "password") {
+    return (
+      <PasswordStep
+        titleRef={titleRef}
+        initialEmail={step.email}
+        onBack={(email) => setStep({ name: "email", email })}
+        onSignedIn={finish}
       />
     );
   }
@@ -104,7 +121,7 @@ export function PatientAccessFlow() {
         titleRef={titleRef}
         email={step.email}
         resendAt={step.resendAt}
-        onBack={() => setStep({ name: "email" })}
+        onBack={() => setStep({ name: "email", email: step.email })}
         onResent={(resendAfterSeconds) =>
           setStep({ ...step, resendAt: Date.now() + resendAfterSeconds * 1000 })
         }
@@ -127,12 +144,16 @@ type TitleRef = React.RefObject<HTMLHeadingElement | null>;
 
 function EmailStep({
   titleRef,
+  initialEmail = "",
+  onPassword,
   onSent,
 }: {
   titleRef: TitleRef;
+  initialEmail?: string;
+  onPassword: (email: string) => void;
   onSent: (email: string, resendAfterSeconds: number) => void;
 }) {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [fieldError, setFieldError] = useState<string>();
   const [formError, setFormError] = useState<string>();
   const [pending, startTransition] = useTransition();
@@ -185,15 +206,119 @@ function EmailStep({
         <span className="h-px flex-1 bg-neutral-200" />o continúa con
         <span className="h-px flex-1 bg-neutral-200" />
       </div>
-      {/* Pendiente (siguiente fase): acceso con Google y con contraseña. */}
+      {/* Pendiente (siguiente fase): acceso con Google. */}
       <GoogleButton shape="control" disabled />
       <p className="mt-5 text-center">
         <button
           type="button"
-          disabled
-          className="text-sm font-medium text-primary-500 disabled:cursor-not-allowed disabled:opacity-50"
+          onClick={() => onPassword(email.trim())}
+          disabled={pending}
+          className={`text-sm ${linkClass}`}
         >
           Ingresar con contraseña
+        </button>
+      </p>
+    </div>
+  );
+}
+
+type LoginErrors = Partial<Record<LoginField, string>>;
+
+/** Acceso con correo y contraseña (Penpot 11). Sin "olvidé mi contraseña" para no sumar pasos. */
+function PasswordStep({
+  titleRef,
+  initialEmail,
+  onBack,
+  onSignedIn,
+}: {
+  titleRef: TitleRef;
+  initialEmail: string;
+  onBack: (email: string) => void;
+  onSignedIn: () => Promise<void>;
+}) {
+  const [values, setValues] = useState({ correo: initialEmail, contrasena: "" });
+  const [errors, setErrors] = useState<LoginErrors>({});
+  const [formError, setFormError] = useState<string>();
+  const [pending, startTransition] = useTransition();
+
+  function change(field: LoginField, value: string) {
+    setValues((current) => ({ ...current, [field]: value }));
+    if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }));
+  }
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setFormError(undefined);
+    const parsed = loginSchema.safeParse(values);
+    if (!parsed.success) {
+      const next: LoginErrors = {};
+      for (const issue of parsed.error.issues) next[issue.path[0] as LoginField] ??= issue.message;
+      setErrors(next);
+      return;
+    }
+    setErrors({});
+    startTransition(async () => {
+      const result = await login(parsed.data);
+      if (!result.ok) {
+        setFormError(result.message);
+        return;
+      }
+      await onSignedIn();
+    });
+  }
+
+  return (
+    <div>
+      <h2 ref={titleRef} tabIndex={-1} className={titleClass}>
+        Ingresa a tu cuenta
+      </h2>
+      <p className={textClass}>Usa tu correo y contraseña para continuar con tu reserva.</p>
+
+      <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4">
+        <TextField
+          label="Correo electrónico"
+          type="email"
+          name="email"
+          autoComplete="email"
+          inputMode="email"
+          placeholder="nombre@correo.com"
+          value={values.correo}
+          onChange={(event) => change("correo", event.target.value)}
+          error={errors.correo}
+          disabled={pending}
+        />
+        <PasswordField
+          label="Contraseña"
+          name="password"
+          autoComplete="current-password"
+          placeholder="Ingresa tu contraseña"
+          value={values.contrasena}
+          onChange={(event) => change("contrasena", event.target.value)}
+          error={errors.contrasena}
+          disabled={pending}
+        />
+        <FormError message={formError} />
+        <Button
+          type="submit"
+          size="lg"
+          shape="control"
+          disabled={pending}
+          aria-busy={pending}
+          className="mt-1"
+        >
+          {pending ? "Iniciando sesión…" : "Iniciar sesión"}
+          {!pending && <ArrowRight aria-hidden="true" className="size-4" />}
+        </Button>
+      </form>
+
+      <p className="mt-5 text-center">
+        <button
+          type="button"
+          onClick={() => onBack(values.correo.trim())}
+          className={`inline-flex items-center gap-1 text-sm ${linkClass}`}
+        >
+          <ChevronLeft aria-hidden="true" className="size-4" />
+          Volver a las opciones de acceso
         </button>
       </p>
     </div>
