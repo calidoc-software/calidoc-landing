@@ -139,7 +139,12 @@ export function Footer() {
               <ul className="mt-4 space-y-3">
                 {links.map(({ label, href }) => (
                   <li key={label}>
-                    <Link href={href} className={linkClass}>
+                    {/* /mis-citas pide un código de traspaso al portal en cada visita: sin prefetch. */}
+                    <Link
+                      href={href}
+                      prefetch={href === routes.myAppointments ? false : undefined}
+                      className={linkClass}
+                    >
                       {label}
                     </Link>
                   </li>

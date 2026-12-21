@@ -59,7 +59,13 @@ export function AccountLinks({
 }) {
   return (
     <>
-      <Link href={routes.myAppointments} onClick={onNavigate} className={itemStyles}>
+      {/* Sin prefetch: /mis-citas pide un código de traspaso al portal en cada visita. */}
+      <Link
+        href={routes.myAppointments}
+        prefetch={false}
+        onClick={onNavigate}
+        className={itemStyles}
+      >
         <CalendarDays size={18} aria-hidden />
         Mis citas
       </Link>
