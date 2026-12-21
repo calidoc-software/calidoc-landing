@@ -2,6 +2,7 @@ export { AuthCard } from "./components/AuthCard";
 export { ForgotPasswordFlow } from "./components/ForgotPasswordFlow";
 export { InvalidResetLink } from "./components/InvalidResetLink";
 export { LoginForm } from "./components/LoginForm";
+export { PatientAccessFlow } from "./components/PatientAccessFlow";
 export { RegisterForm } from "./components/RegisterForm";
 export { ResetPasswordFlow } from "./components/ResetPasswordFlow";
 export { VerifyEmailForm } from "./components/VerifyEmailForm";

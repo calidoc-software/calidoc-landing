@@ -24,9 +24,14 @@ function GoogleIcon() {
   );
 }
 
-export function GoogleButton(props: Omit<ComponentProps<"button">, "children" | "className">) {
+type GoogleButtonProps = Omit<ComponentProps<"button">, "children" | "className"> & {
+  /** `control` (radio de 10 px) en los flujos del buscador y la reserva; pill en el resto. */
+  shape?: "pill" | "control";
+};
+
+export function GoogleButton({ shape, ...props }: GoogleButtonProps) {
   return (
-    <Button variant="secondary" size="lg" className="w-full" {...props}>
+    <Button variant="secondary" size="lg" shape={shape} className="w-full" {...props}>
       <GoogleIcon />
       Continuar con Google
     </Button>

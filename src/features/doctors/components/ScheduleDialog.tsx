@@ -1,7 +1,9 @@
 "use client";
 
 import { ArrowRight, ChevronLeft, ChevronRight, Video, X } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
+import { routes } from "@/shared/config/routes";
 import { cn } from "@/shared/lib/utils/cn";
 import { Button } from "@/shared/ui/Button";
 import { Radio } from "@/shared/ui/Radio";
@@ -64,6 +66,8 @@ export function ScheduleDialog({
   onClose,
 }: ScheduleDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
+  const [navigating, startNavigation] = useTransition();
   const id = useId();
   const [today] = useState(todayInLima);
   const { availabilityOf, load, retry } = useLocationAvailability(doctor.id);
@@ -105,6 +109,16 @@ export function ScheduleDialog({
   useEffect(() => {
     load(locationId, range);
   }, [load, locationId, range]);
+
+  /** Reserva de este horario; `volver` regresa a esta misma búsqueda. */
+  function bookingHref(slotIso: string) {
+    const query = new URLSearchParams({
+      sede: locationId,
+      horario: slotIso,
+      volver: `${window.location.pathname}${window.location.search}`,
+    });
+    return `${routes.booking}/${encodeURIComponent(doctor.id)}?${query}`;
+  }
 
   function chooseLocation(next: string) {
     setLocationId(next);
@@ -325,10 +339,16 @@ export function ScheduleDialog({
               </p>
             )}
           </div>
-          {/* Pendiente (reserva): continuar con la sede y el horario elegidos. */}
-          <Button size="lg" shape="control" disabled={!slot} className="w-full sm:w-55">
-            Continuar
-            <ArrowRight aria-hidden="true" className="size-4" />
+          <Button
+            size="lg"
+            shape="control"
+            disabled={!slot || navigating}
+            aria-busy={navigating}
+            onClick={() => slot && startNavigation(() => router.push(bookingHref(slot.iso)))}
+            className="w-full sm:w-55"
+          >
+            {navigating ? "Cargando…" : "Continuar"}
+            {!navigating && <ArrowRight aria-hidden="true" className="size-4" />}
           </Button>
         </footer>
       </div>

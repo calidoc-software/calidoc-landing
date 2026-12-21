@@ -11,6 +11,8 @@ export const routes = {
   forgotPassword: "/recuperar-contrasena",
   resetPassword: "/restablecer-contrasena",
   myAppointments: "/mis-citas",
+  /** Reserva de una cita: `/agendar/{doctorId}?sede=…&horario=…`. */
+  booking: "/agendar",
   terms: "/terminos",
   privacy: "/privacidad",
 } as const;

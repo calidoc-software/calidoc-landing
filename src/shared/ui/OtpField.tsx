@@ -13,6 +13,8 @@ type OtpFieldProps = {
   error?: string;
   disabled?: boolean;
   autoFocus?: boolean;
+  /** Alineación de las casillas y del mensaje: centradas (por defecto) o a la izquierda. */
+  align?: "center" | "start";
 };
 
 function Slot({ char, isActive, hasFakeCaret, error }: SlotProps & { error: boolean }) {
@@ -46,11 +48,12 @@ export function OtpField({
   error,
   disabled,
   autoFocus,
+  align = "center",
 }: OtpFieldProps) {
   const messageId = `${useId()}-message`;
 
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className={cn("flex flex-col gap-3", align === "center" ? "items-center" : "items-start")}>
       <OTPInput
         maxLength={length}
         value={value}
