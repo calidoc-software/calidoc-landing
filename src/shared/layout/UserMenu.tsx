@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, LogOut, User } from "lucide-react";
+import { CalendarDays, ChevronDown, LogOut, User } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
@@ -15,39 +15,55 @@ type UserMenuProps = {
 };
 
 const itemStyles =
-  "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-neutral-700 transition-colors duration-200 hover:bg-neutral-50 hover:text-primary-600 disabled:opacity-60";
+  "flex w-full items-center gap-3 rounded-control px-3 py-2.5 text-left text-[0.9375rem] text-neutral-900 transition-colors duration-200 hover:bg-neutral-50 disabled:opacity-60 [&>svg]:text-neutral-500";
 
-/** Foto del paciente (o ícono de usuario si no tiene o no carga), con un punto verde de conectado. */
-export function Avatar({ user, className }: { user: SessionUser; className?: string }) {
+const initialsOf = (user: SessionUser) =>
+  `${user.firstName.trim().charAt(0)}${user.lastName.trim().charAt(0)}`.toUpperCase();
+
+/**
+ * Foto del usuario o, si no tiene (o no carga), sus iniciales sobre turquesa. Con `online`, un punto
+ * verde abajo a la derecha indica la sesión iniciada (decorativo: el estado ya lo dice el aria-label).
+ */
+export function Avatar({
+  user,
+  online = false,
+  className,
+}: {
+  user: SessionUser;
+  online?: boolean;
+  className?: string;
+}) {
   const [failedUrl, setFailedUrl] = useState<string>();
   const photo = user.profilePhotoUrl;
   const showPhoto = photo && failedUrl !== photo;
 
   return (
-    <span className={cn("relative size-11 shrink-0", className)}>
-      <span className="flex size-full items-center justify-center overflow-hidden rounded-full bg-primary-50 text-primary-600">
+    <span className={cn("relative inline-flex size-11 shrink-0", className)}>
+      <span className="flex size-full items-center justify-center overflow-hidden rounded-full bg-tertiary-50 font-semibold text-tertiary-700">
         {showPhoto ? (
           <Image
             src={photo}
             alt=""
-            width={44}
-            height={44}
+            width={56}
+            height={56}
             onError={() => setFailedUrl(photo)}
             className="size-full object-cover"
           />
         ) : (
-          <User size={28} aria-hidden />
+          <span aria-hidden="true">{initialsOf(user)}</span>
         )}
       </span>
-      {/* Indicador de sesión iniciada: decorativo, el estado ya se comunica con el aria-label. */}
-      <span
-        aria-hidden
-        className="absolute right-0 bottom-0 size-2.5 rounded-full bg-secondary-500 ring-2 ring-white"
-      />
+      {online && (
+        <span
+          aria-hidden="true"
+          className="absolute right-0 bottom-0 size-3 rounded-full bg-secondary-500 ring-2 ring-white"
+        />
+      )}
     </span>
   );
 }
 
+/** Enlaces de la cuenta. Abren el portal (traspaso de sesión), por eso no se prefetchean. */
 export function AccountLinks({
   onNavigate,
   onLogout,
@@ -59,18 +75,22 @@ export function AccountLinks({
 }) {
   return (
     <>
-      {/* Sin prefetch: /mis-citas pide un código de traspaso al portal en cada visita. */}
       <Link
         href={routes.myAppointments}
         prefetch={false}
         onClick={onNavigate}
         className={itemStyles}
       >
-        <CalendarDays size={18} aria-hidden />
+        <CalendarDays size={20} aria-hidden="true" />
         Mis citas
       </Link>
+      <Link href={routes.myProfile} prefetch={false} onClick={onNavigate} className={itemStyles}>
+        <User size={20} aria-hidden="true" />
+        Mi perfil
+      </Link>
+      <hr className="my-2 border-neutral-200" />
       <button type="button" onClick={onLogout} disabled={loggingOut} className={itemStyles}>
-        <LogOut size={18} aria-hidden />
+        <LogOut size={20} aria-hidden="true" />
         {loggingOut ? "Cerrando sesión…" : "Cerrar sesión"}
       </button>
     </>
@@ -110,23 +130,35 @@ export function UserMenu({ user, onLogout, loggingOut }: UserMenuProps) {
         aria-controls={panelId}
         aria-label="Menú de tu cuenta, sesión iniciada"
         onClick={() => setOpen((value) => !value)}
-        className="rounded-full ring-offset-2 transition-shadow duration-200 hover:ring-2 hover:ring-primary-200"
+        className="group flex items-center gap-2 rounded-full p-0.5 pr-1.5 transition-colors duration-200 hover:bg-neutral-100"
       >
-        <Avatar user={user} />
+        <Avatar user={user} online />
+        <ChevronDown
+          size={18}
+          aria-hidden="true"
+          className={cn(
+            "text-neutral-500 transition-transform duration-200 motion-reduce:transition-none",
+            open && "rotate-180",
+          )}
+        />
       </button>
 
       {open && (
         <div
           id={panelId}
-          className="absolute right-0 top-full z-50 mt-3 w-64 rounded-xl border border-neutral-200 bg-white p-2 shadow-raised"
+          className="absolute right-0 top-full z-50 mt-3 w-80 rounded-2xl border border-neutral-200 bg-white p-3 shadow-raised"
         >
-          <div className="border-b border-neutral-200 px-3 pt-2 pb-3">
-            <p className="truncate text-sm font-semibold text-neutral-900">
-              {user.firstName} {user.lastName}
-            </p>
-            <p className="truncate text-xs text-neutral-500">{user.email}</p>
+          <div className="flex items-center gap-3.5 px-3 pt-3 pb-4">
+            <Avatar user={user} className="size-14 text-lg" />
+            <div className="min-w-0">
+              <p className="truncate text-[1.0625rem] font-semibold text-neutral-900">
+                {user.firstName} {user.lastName}
+              </p>
+              <p className="truncate text-sm text-neutral-500">{user.email}</p>
+            </div>
           </div>
-          <div className="mt-2 flex flex-col">
+          <hr className="mb-2 border-neutral-200" />
+          <div className="flex flex-col">
             <AccountLinks
               onNavigate={() => setOpen(false)}
               onLogout={onLogout}

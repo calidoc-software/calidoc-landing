@@ -3,6 +3,7 @@ export { ForgotPasswordFlow } from "./components/ForgotPasswordFlow";
 export { InvalidResetLink } from "./components/InvalidResetLink";
 export { LoginForm } from "./components/LoginForm";
 export { PatientAccessFlow } from "./components/PatientAccessFlow";
+export { PortalHandoffError } from "./components/PortalHandoffError";
 export { RegisterForm } from "./components/RegisterForm";
 export { ResetPasswordFlow } from "./components/ResetPasswordFlow";
 export { VerifyEmailForm } from "./components/VerifyEmailForm";
