@@ -29,7 +29,7 @@ export function HowItWorks() {
       <Container>
         <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
           <Reveal className="group lg:order-2">
-            <p className="mb-4 text-sm font-bold tracking-wide text-tertiary-700 uppercase">
+            <p className="mb-4 text-sm font-semibold tracking-wide text-tertiary-700 uppercase">
               Cómo funciona
             </p>
             <h2 id="how-title" className="max-w-lg text-3xl sm:text-4xl lg:text-5xl">
@@ -47,7 +47,7 @@ export function HowItWorks() {
                     <span
                       aria-hidden
                       style={delayVar(activeAt)}
-                      className={`relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full bg-tertiary-100 text-sm font-bold text-tertiary-800 transition-colors duration-500 delay-(--d) motion-reduce:delay-0 [@media(scripting:enabled)]:group-[:not([data-visible])]:bg-neutral-100 [@media(scripting:enabled)]:group-[:not([data-visible])]:text-neutral-500`}
+                      className={`relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full bg-tertiary-100 text-sm font-semibold text-tertiary-800 transition-colors duration-500 delay-(--d) motion-reduce:delay-0 [@media(scripting:enabled)]:group-[:not([data-visible])]:bg-neutral-100 [@media(scripting:enabled)]:group-[:not([data-visible])]:text-neutral-500`}
                     >
                       {String(index + 1).padStart(2, "0")}
                     </span>

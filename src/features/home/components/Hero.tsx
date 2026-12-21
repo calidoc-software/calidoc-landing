@@ -15,7 +15,7 @@ export function Hero({ search }: { search: ReactNode }) {
         <div className="relative z-10 pt-12 sm:pt-16 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:pt-8 lg:pb-20">
           <h1
             id="hero-title"
-            className="animate-rise max-w-3xl text-4xl font-bold sm:text-6xl lg:max-w-2xl lg:text-6xl"
+            className="animate-rise max-w-3xl text-4xl font-semibold sm:text-6xl lg:max-w-2xl lg:text-6xl"
           >
             Encuentra al{" "}
             <span className="box-decoration-clone bg-linear-to-r from-[#0098e0] via-tertiary-600 to-secondary-500 bg-clip-text text-transparent forced-colors:bg-none forced-colors:text-[CanvasText]">

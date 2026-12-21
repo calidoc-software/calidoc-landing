@@ -115,7 +115,7 @@ export function UserMenu({ user, onLogout, loggingOut }: UserMenuProps) {
           className="absolute right-0 top-full z-50 mt-3 w-64 rounded-xl border border-neutral-200 bg-white p-2 shadow-raised"
         >
           <div className="border-b border-neutral-200 px-3 pt-2 pb-3">
-            <p className="truncate text-sm font-bold text-neutral-900">
+            <p className="truncate text-sm font-semibold text-neutral-900">
               {user.firstName} {user.lastName}
             </p>
             <p className="truncate text-xs text-neutral-500">{user.email}</p>

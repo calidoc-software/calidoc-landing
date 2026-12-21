@@ -153,7 +153,7 @@ export function Header({ search }: HeaderProps) {
                     key={link.href}
                     href={link.href}
                     onClick={() => setOpen(false)}
-                    className="rounded-md py-3 text-lg font-bold text-neutral-900"
+                    className="rounded-md py-3 text-lg font-semibold text-neutral-900"
                   >
                     {link.label}
                   </Link>
@@ -164,7 +164,7 @@ export function Header({ search }: HeaderProps) {
                   <div className="mb-2 flex items-center gap-3 px-3">
                     <Avatar user={user} />
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-neutral-900">
+                      <p className="truncate text-sm font-semibold text-neutral-900">
                         {user.firstName} {user.lastName}
                       </p>
                       <p className="truncate text-xs text-neutral-500">{user.email}</p>
@@ -189,7 +189,7 @@ export function Header({ search }: HeaderProps) {
                   <Link
                     href={routes.register}
                     onClick={() => setOpen(false)}
-                    className="rounded-md py-3 text-center text-base font-bold text-neutral-900"
+                    className="rounded-md py-3 text-center text-base font-semibold text-neutral-900"
                   >
                     Crear cuenta
                   </Link>

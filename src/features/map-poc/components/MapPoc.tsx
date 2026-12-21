@@ -60,7 +60,7 @@ function createSampleElement(location: SampleLocation) {
     `${location.name}, consulta desde ${priceFormatter.format(location.price)}`,
   );
   pill.className =
-    "cursor-pointer whitespace-nowrap rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[0.8125rem] font-bold text-neutral-900 shadow-card transition-[background-color,border-color,color,scale] duration-150 ease-out-soft hover:scale-105 hover:border-primary-500 hover:bg-primary-500 hover:text-white motion-reduce:hover:scale-100";
+    "cursor-pointer whitespace-nowrap rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[0.8125rem] font-semibold text-neutral-900 shadow-card transition-[background-color,border-color,color,scale] duration-150 ease-out-soft hover:scale-105 hover:border-primary-500 hover:bg-primary-500 hover:text-white motion-reduce:hover:scale-100";
   pill.textContent = priceFormatter.format(location.price);
   root.append(pill);
   return root;

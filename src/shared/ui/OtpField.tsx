@@ -19,7 +19,7 @@ function Slot({ char, isActive, hasFakeCaret, error }: SlotProps & { error: bool
   return (
     <div
       className={cn(
-        "relative flex h-14 w-11 items-center justify-center rounded-field border bg-white text-xl font-bold text-neutral-900 transition-colors duration-200 sm:w-12",
+        "relative flex h-14 w-11 items-center justify-center rounded-field border bg-white text-xl font-semibold text-neutral-900 transition-colors duration-200 sm:w-12",
         error
           ? "border-error-600"
           : isActive

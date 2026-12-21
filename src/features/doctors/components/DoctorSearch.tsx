@@ -66,7 +66,7 @@ export function DoctorSearch({ specialties, cities }: DoctorSearchProps) {
                     onChange={() => setModality(option.value)}
                     className="peer sr-only"
                   />
-                  <span className="flex h-9 items-center gap-2 rounded-full border border-neutral-200 px-4 text-sm font-medium text-neutral-500 transition-colors duration-200 hover:border-neutral-300 peer-checked:border-neutral-300 peer-checked:bg-neutral-100 peer-checked:font-bold peer-checked:text-neutral-900 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-500">
+                  <span className="flex h-9 items-center gap-2 rounded-full border border-neutral-200 px-4 text-sm font-medium text-neutral-500 transition-colors duration-200 hover:border-neutral-300 peer-checked:border-neutral-300 peer-checked:bg-neutral-100 peer-checked:font-semibold peer-checked:text-neutral-900 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-500">
                     <option.icon size={16} aria-hidden />
                     {option.label}
                   </span>

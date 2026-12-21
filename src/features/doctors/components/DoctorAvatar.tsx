@@ -22,7 +22,7 @@ export function DoctorAvatar({ doctor }: { doctor: DoctorListItem }) {
   return (
     <span
       aria-hidden="true"
-      className="grid size-13 shrink-0 place-items-center rounded-full bg-tertiary-50 text-lg font-bold text-tertiary-700"
+      className="grid size-13 shrink-0 place-items-center rounded-full bg-tertiary-50 text-lg font-semibold text-tertiary-700"
     >
       {doctor.initials}
     </span>

@@ -135,7 +135,7 @@ export function Footer() {
 
           {columns.map(({ title, links }) => (
             <nav key={title} aria-label={title}>
-              <h2 className="text-base font-bold text-neutral-900">{title}</h2>
+              <h2 className="text-base font-semibold text-neutral-900">{title}</h2>
               <ul className="mt-4 space-y-3">
                 {links.map(({ label, href }) => (
                   <li key={label}>

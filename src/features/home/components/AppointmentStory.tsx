@@ -74,7 +74,7 @@ export function AppointmentStory() {
           className={`${piece} relative mt-6 ml-auto w-[calc(100%-2.5rem)] rounded-2xl bg-white p-5 shadow-raised max-[380px]:w-[calc(100%-1.5rem)] max-[380px]:p-4`}
           style={delay(650)}
         >
-          <div className="flex items-center gap-2.5 text-[0.9375rem] font-bold">
+          <div className="flex items-center gap-2.5 text-[0.9375rem] font-semibold">
             <span className="text-tertiary-700">
               <CalendarDays size={20} strokeWidth={1.7} />
             </span>
@@ -113,7 +113,7 @@ export function AppointmentStory() {
             <Check size={19} strokeWidth={2} />
           </span>
           <div className="text-secondary-800">
-            <p className="text-sm font-bold">Cita confirmada</p>
+            <p className="text-sm font-semibold">Cita confirmada</p>
             <p className="mt-0.5 text-[0.6875rem]">Tu próximo paso es cuidarte.</p>
           </div>
         </div>

@@ -30,7 +30,7 @@ function FloatingCard({
         {icon}
       </span>
       <span className="flex flex-col leading-tight">
-        <span className="text-sm font-bold text-neutral-900">{title}</span>
+        <span className="text-sm font-semibold text-neutral-900">{title}</span>
         <span className="text-xs font-medium text-neutral-700">{detail}</span>
       </span>
     </div>
