@@ -9,10 +9,11 @@ import {
   PatientDetailsForm,
   PaymentProtectedNote,
 } from "@/features/booking";
-import { getPatientProfile } from "@/features/booking/server";
+import { getPatientAppointment, getPatientProfile } from "@/features/booking/server";
 import { getBookingDoctor, getBookingLocation, isSlotAvailable } from "@/features/doctors/server";
 import { routes } from "@/shared/config/routes";
 import { Container } from "@/shared/layout/Container";
+import { tryApi } from "@/shared/lib/api";
 import { auth } from "@/shared/lib/auth";
 import { getSessionTokens } from "@/shared/lib/auth/server-tokens";
 import { ButtonLink } from "@/shared/ui/Button";
@@ -24,9 +25,23 @@ export const metadata: Metadata = {
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
+function Unavailable({ title, text, href }: { title: string; text: string; href: string }) {
+  return (
+    <div>
+      <h2 className="text-2xl font-semibold">{title}</h2>
+      <p className="mt-1.5 text-[0.9375rem] text-neutral-500">{text}</p>
+      <ButtonLink href={href} size="lg" shape="control" className="mt-6">
+        Elegir otro horario
+      </ButtonLink>
+    </div>
+  );
+}
+
 /**
  * Paso 1 de la reserva (Penpot 06–09): `?sede=` y `?horario=` vienen del modal de agenda. Sin sesión
- * se muestra el acceso por código al correo; con sesión, los datos del paciente.
+ * se muestra el acceso por código al correo; con sesión, los datos del paciente. Con `?cita=` el
+ * paciente volvió desde el pago: la cita ya existe, solo se editan sus datos y no se puede volver a
+ * la selección de horario.
  */
 export default async function AgendarPage({
   params,
@@ -36,6 +51,7 @@ export default async function AgendarPage({
   const query = await searchParams;
   const locationId = first(query.sede);
   const slotIso = first(query.horario);
+  const appointmentId = first(query.cita);
   const backHref = safeRedirectPath(query.volver, routes.doctors);
   if (!locationId || !slotIso) notFound();
 
@@ -45,11 +61,27 @@ export default async function AgendarPage({
     auth(),
   ]);
   if (!doctor || !location) notFound();
-  const available = await isSlotAvailable(doctorId, locationId, slotIso).catch(() => false);
 
   const user = session?.error ? undefined : session?.user;
   const tokens = user ? await getSessionTokens() : null;
-  const profile = tokens ? await getPatientProfile(tokens.accessToken) : null;
+  const [profile, appointmentResult, slotAvailable] = await Promise.all([
+    tokens ? getPatientProfile(tokens.accessToken) : null,
+    // La cita por id: si sigue pendiente de pago y los datos guardados al reservar.
+    tokens && appointmentId
+      ? tryApi(getPatientAppointment(tokens.accessToken, appointmentId))
+      : null,
+    // La cita reservada ocupa el horario: con `cita` no se vuelve a comprobar la disponibilidad.
+    appointmentId ? true : isSlotAvailable(doctorId, locationId, slotIso).catch(() => false),
+  ]);
+
+  // Si la consulta falla por otro motivo (red, 5xx) no se da la reserva por vencida: el formulario
+  // usa los datos del perfil y, si de verdad venció, el PATCH al guardar lo informa.
+  if (appointmentResult && !appointmentResult.ok) {
+    console.error("[agendar] No se pudo leer la cita", appointmentResult.error);
+  }
+  const appointment = appointmentResult?.ok ? appointmentResult.data : undefined;
+  const expired = appointment === null || appointment?.awaitingPayment === false;
+  const slotsHref = appointmentId ? routes.doctors : backHref;
 
   return (
     <div className="flex min-h-full flex-1 flex-col bg-neutral-50">
@@ -65,17 +97,19 @@ export default async function AgendarPage({
 
             <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-[1.875rem]">
               <div className="flex flex-col gap-6">
-                <section className="rounded-2xl border border-neutral-200 bg-white p-6 sm:px-8 sm:py-7.5">
-                  {!available ? (
-                    <div>
-                      <h2 className="text-2xl font-semibold">Este horario ya no está disponible</h2>
-                      <p className="mt-1.5 text-[0.9375rem] text-neutral-500">
-                        Otro paciente lo reservó o ya pasó. Elige otro horario para continuar.
-                      </p>
-                      <ButtonLink href={backHref} size="lg" shape="control" className="mt-6">
-                        Elegir otro horario
-                      </ButtonLink>
-                    </div>
+                <section className="rounded-xl border border-neutral-200 bg-white p-6 sm:px-8 sm:py-7.5">
+                  {!slotAvailable ? (
+                    <Unavailable
+                      title="Este horario ya no está disponible"
+                      text="Otro paciente lo reservó o ya pasó. Elige otro horario para continuar."
+                      href={backHref}
+                    />
+                  ) : expired ? (
+                    <Unavailable
+                      title="Tu reserva venció"
+                      text="El plazo para pagar terminó y el horario se liberó. Elige un horario para reservar de nuevo."
+                      href={routes.doctors}
+                    />
                   ) : user ? (
                     <PatientDetailsForm
                       account={{
@@ -83,22 +117,29 @@ export default async function AgendarPage({
                         email: profile?.email ?? user.email,
                       }}
                       initial={{
-                        nombres: profile?.firstName ?? user.firstName,
-                        apellidos: profile?.lastName ?? user.lastName,
-                        celular: profile?.mobile ?? "",
+                        nombres:
+                          appointment?.patient.firstName ?? profile?.firstName ?? user.firstName,
+                        apellidos:
+                          appointment?.patient.lastName ?? profile?.lastName ?? user.lastName,
+                        celular: appointment?.patient.mobile ?? profile?.mobile ?? "",
                       }}
+                      booking={{ doctorId, locationId, slotIso, appointmentId }}
+                      slotsHref={slotsHref}
                     />
                   ) : (
                     <PatientAccessFlow />
                   )}
                 </section>
-                <Link
-                  href={backHref}
-                  className="inline-flex items-center gap-1 self-start text-[0.9375rem] font-medium text-primary-500 hover:text-primary-400 hover:underline"
-                >
-                  <ChevronLeft aria-hidden="true" className="size-4" />
-                  Volver a la selección de horario
-                </Link>
+                {/* Con la cita reservada ya no se vuelve a elegir horario: solo se editan los datos. */}
+                {!appointmentId && (
+                  <Link
+                    href={backHref}
+                    className="inline-flex items-center gap-1 self-start text-[0.9375rem] font-medium text-primary-500 hover:text-primary-400 hover:underline"
+                  >
+                    <ChevronLeft aria-hidden="true" className="size-4" />
+                    Volver a la selección de horario
+                  </Link>
+                )}
               </div>
 
               <div className="flex flex-col gap-4">

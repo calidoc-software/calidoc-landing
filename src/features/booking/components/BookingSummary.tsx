@@ -1,24 +1,20 @@
-import { CalendarDays, Clock, MapPin, Video } from "lucide-react";
+import { CalendarDays, Clock, MapPin, ShieldCheck, Video } from "lucide-react";
 import { DoctorAvatar, type DoctorListItem } from "@/features/doctors";
 import type { BookingLocation } from "@/features/doctors/server";
-import { bookingDateLabel, bookingTimeLabel } from "../lib/format";
-
-const totalFormat = (amount: number, currency: string) =>
-  new Intl.NumberFormat("es-PE", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: 2,
-  }).format(amount);
+import { bookingDateLabel, bookingTimeLabel, formatTotal } from "../lib/format";
 
 /** "Resumen de tu cita" (Penpot 06): doctor, sede, fecha y hora, y el total. */
 export function BookingSummary({
   doctor,
   location,
   slotIso,
+  withProtection = false,
 }: {
   doctor: DoctorListItem;
   location: BookingLocation;
   slotIso: string;
+  /** Incluye "Pago protegido por Calidoc" al pie (Penpot 12–14), en vez de la nota aparte. */
+  withProtection?: boolean;
 }) {
   const LocationIcon = location.isVirtual ? Video : MapPin;
   return (
@@ -68,9 +64,23 @@ export function BookingSummary({
       <div className="mt-5 flex items-baseline justify-between gap-4">
         <span className="text-sm text-neutral-500">Total de la consulta</span>
         <span className="text-2xl font-semibold text-neutral-900">
-          {totalFormat(location.price.amount, location.price.currency)}
+          {formatTotal(location.price)}
         </span>
       </div>
+
+      {withProtection && (
+        <div className="mt-5 flex gap-3 border-t border-neutral-200 pt-5">
+          <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-secondary-600" />
+          <div>
+            <p className="text-[0.9375rem] font-semibold text-neutral-900">
+              Pago protegido por Calidoc
+            </p>
+            <p className="mt-1 text-sm text-neutral-500">
+              Si el especialista no te atiende, te devolvemos el 100% de tu pago.
+            </p>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

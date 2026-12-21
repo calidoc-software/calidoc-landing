@@ -24,3 +24,12 @@ export function bookingDateLabel(iso: string): string {
 export function bookingTimeLabel(iso: string): string {
   return time.format(new Date(iso));
 }
+
+/** Total a pagar, siempre con dos decimales: "S/ 140.00". */
+export function formatTotal({ amount, currency }: { amount: number; currency: string }): string {
+  return new Intl.NumberFormat("es-PE", {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 2,
+  }).format(amount);
+}

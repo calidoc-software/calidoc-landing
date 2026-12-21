@@ -4,33 +4,84 @@ import { ArrowRight, Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { useId, useState, useTransition } from "react";
+import { routes } from "@/shared/config/routes";
 import { revokeSession } from "@/shared/lib/auth/logout";
-import { Button } from "@/shared/ui/Button";
+import { Button, ButtonLink } from "@/shared/ui/Button";
 import { Radio } from "@/shared/ui/Radio";
 import { TextField } from "@/shared/ui/TextField";
+import { savePatientDetails } from "../actions/save-patient-details";
 import type { PatientDetailsField, PatientDetailsInput } from "../schemas/patient-details.schema";
+
+/** Qué se reserva: doctor, sede y horario, y la cita si ya se creó (al volver desde el pago). */
+export type BookingSelection = {
+  doctorId: string;
+  locationId: string;
+  slotIso: string;
+  appointmentId?: string;
+};
 
 type PatientDetailsFormProps = {
   account: { name: string; email: string };
   initial: PatientDetailsInput;
+  booking: BookingSelection;
+  /** A dónde ir para elegir otro horario si este ya no se puede reservar. */
+  slotsHref: string;
 };
+
+/** URL del paso de pago de una cita ya reservada. */
+export function paymentHref(booking: BookingSelection, appointmentId: string) {
+  const query = new URLSearchParams({
+    sede: booking.locationId,
+    horario: booking.slotIso,
+    cita: appointmentId,
+  });
+  return `${routes.booking}/${encodeURIComponent(booking.doctorId)}/pago?${query}`;
+}
 
 const linkClass =
   "text-sm font-medium text-primary-500 transition-colors hover:text-primary-400 hover:underline active:text-primary-600";
 
 /**
  * Datos del paciente con sesión (Penpot 09): la cuenta, para quién es la cita y sus datos,
- * prellenados desde su perfil. "Para otra persona" y "Continuar al pago" quedan pendientes: aún no
- * hay endpoints para la cita de un tercero ni para el pago.
+ * prellenados desde su perfil (o desde la cita, si volvió del pago). "Continuar al pago" reserva el
+ * horario la primera vez y, al volver, solo actualiza los datos de esa cita. "Para otra persona"
+ * queda pendiente.
  */
-export function PatientDetailsForm({ account, initial }: PatientDetailsFormProps) {
+export function PatientDetailsForm({
+  account,
+  initial,
+  booking,
+  slotsHref,
+}: PatientDetailsFormProps) {
   const id = useId();
   const router = useRouter();
   const [values, setValues] = useState<PatientDetailsInput>(initial);
+  const [errors, setErrors] = useState<Partial<Record<PatientDetailsField, string>>>({});
+  const [formError, setFormError] = useState<string>();
+  const [blocked, setBlocked] = useState(false);
   const [changing, startChange] = useTransition();
+  const [saving, startSave] = useTransition();
+  const hasAppointment = Boolean(booking.appointmentId);
 
   function change(field: PatientDetailsField, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
+    if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }));
+  }
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setFormError(undefined);
+    startSave(async () => {
+      const result = await savePatientDetails({ ...values, ...booking });
+      if (result.ok) {
+        router.push(paymentHref(booking, result.appointmentId));
+        return;
+      }
+      setErrors(result.fieldErrors ?? {});
+      setFormError(result.message);
+      if (result.slotUnavailable || result.expired) setBlocked(true);
+      if (result.signedOut) router.refresh();
+    });
   }
 
   function changeAccount() {
@@ -51,9 +102,12 @@ export function PatientDetailsForm({ account, initial }: PatientDetailsFormProps
           <p className="truncate text-[0.9375rem] font-medium text-neutral-900">{account.name}</p>
           <p className="truncate text-sm text-neutral-500">{account.email}</p>
         </div>
-        <button type="button" onClick={changeAccount} disabled={changing} className={linkClass}>
-          {changing ? "Cerrando sesión…" : "Cambiar cuenta"}
-        </button>
+        {/* Con la cita ya reservada no se cambia de cuenta: la reserva es de esta. */}
+        {!hasAppointment && (
+          <button type="button" onClick={changeAccount} disabled={changing} className={linkClass}>
+            {changing ? "Cerrando sesión…" : "Cambiar cuenta"}
+          </button>
+        )}
       </div>
 
       <fieldset>
@@ -78,7 +132,7 @@ export function PatientDetailsForm({ account, initial }: PatientDetailsFormProps
         </div>
       </fieldset>
 
-      <form noValidate className="flex flex-col gap-3" onSubmit={(event) => event.preventDefault()}>
+      <form noValidate className="flex flex-col gap-3" onSubmit={handleSubmit}>
         <h3 className="text-lg font-semibold text-neutral-900">Tus datos personales</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           <TextField
@@ -86,12 +140,16 @@ export function PatientDetailsForm({ account, initial }: PatientDetailsFormProps
             autoComplete="given-name"
             value={values.nombres}
             onChange={(event) => change("nombres", event.target.value)}
+            error={errors.nombres}
+            disabled={saving}
           />
           <TextField
             label="Apellidos"
             autoComplete="family-name"
             value={values.apellidos}
             onChange={(event) => change("apellidos", event.target.value)}
+            error={errors.apellidos}
+            disabled={saving}
           />
         </div>
         <TextField
@@ -103,14 +161,42 @@ export function PatientDetailsForm({ account, initial }: PatientDetailsFormProps
           placeholder="9XX XXX XXX"
           value={values.celular}
           onChange={(event) => change("celular", event.target.value)}
+          error={errors.celular}
+          disabled={saving}
           leading={<span className="text-base text-neutral-500">+51</span>}
           leadingPadding="pl-13"
         />
-        {/* Pendiente (siguiente paso): validar con patientDetailsSchema y continuar al pago. */}
-        <Button type="submit" size="lg" shape="control" disabled className="mt-4">
-          Continuar al pago
-          <ArrowRight aria-hidden="true" className="size-4" />
-        </Button>
+        {formError && (
+          <p
+            role="alert"
+            className="mt-1 rounded-control bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error-600"
+          >
+            {formError}
+          </p>
+        )}
+        {blocked ? (
+          <ButtonLink
+            href={slotsHref}
+            size="lg"
+            shape="control"
+            variant="secondary"
+            className="mt-4"
+          >
+            Elegir otro horario
+          </ButtonLink>
+        ) : (
+          <Button
+            type="submit"
+            size="lg"
+            shape="control"
+            disabled={saving}
+            aria-busy={saving}
+            className="mt-4"
+          >
+            {saving ? "Reservando tu cita…" : "Continuar al pago"}
+            {!saving && <ArrowRight aria-hidden="true" className="size-4" />}
+          </Button>
+        )}
       </form>
     </div>
   );
