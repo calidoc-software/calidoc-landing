@@ -94,3 +94,29 @@
     }
   }
 }
+
+/* Barra de desplazamiento fina (5 px), gris suave y sin flechas, para listas desplegables. Chromium
+   y Safari usan los pseudoelementos; Firefox, que no los tiene, usa `scrollbar-width: thin`. */
+@utility scrollbar-soft {
+  &::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: var(--color-neutral-300);
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: var(--color-neutral-400);
+  }
+  &::-webkit-scrollbar-button {
+    display: none;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-color: var(--color-neutral-300) transparent;
+    scrollbar-width: thin;
+  }
+}

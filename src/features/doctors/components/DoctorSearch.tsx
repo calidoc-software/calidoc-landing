@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin, Search, Stethoscope, Video } from "lucide-react";
+import { LayoutGrid, MapPin, Search, Video } from "lucide-react";
 import { useState } from "react";
 import { routes } from "@/shared/config/routes";
 import { cn } from "@/shared/lib/utils/cn";
@@ -36,10 +36,10 @@ export function DoctorSearch({ specialties, cities }: DoctorSearchProps) {
       >
         <div
           className={cn(
-            "flex flex-col gap-4 border border-neutral-200 bg-white p-5 transition-[border-radius,border-color] duration-300 focus-within:border-neutral-300 lg:flex-row lg:items-center lg:gap-6 lg:py-3.5 lg:pr-3.5 lg:pl-8",
+            "flex flex-col gap-4 border border-neutral-200 bg-white p-5 transition-[border-radius,border-color] duration-300 focus-within:border-neutral-300 lg:flex-row lg:items-center lg:gap-4 lg:py-3 lg:pr-3 lg:pl-5 lg:[--search-list-gap:1.6875rem]",
             inPerson
-              ? "rounded-t-2xl rounded-b-none border-b-neutral-200 lg:rounded-t-[2rem]"
-              : "rounded-2xl lg:rounded-[2rem]",
+              ? "rounded-t-[1.25rem] rounded-b-none border-b-neutral-200"
+              : "rounded-[1.25rem]",
           )}
         >
           <SearchCombobox
@@ -47,7 +47,7 @@ export function DoctorSearch({ specialties, cities }: DoctorSearchProps) {
             label="Especialidad"
             placeholder="Busca tu especialidad"
             emptyText="No encontramos esa especialidad."
-            icon={Stethoscope}
+            icon={LayoutGrid}
             options={specialties}
           />
 
@@ -91,7 +91,7 @@ export function DoctorSearch({ specialties, cities }: DoctorSearchProps) {
           )}
         >
           <div className={cn("min-h-0", inPerson ? "overflow-visible" : "overflow-hidden")}>
-            <div className="rounded-b-2xl border border-t-0 border-neutral-200 bg-white px-5 py-4 lg:rounded-b-[2rem] lg:px-8">
+            <div className="rounded-b-[1.25rem] border border-t-0 border-neutral-200 bg-white px-5 py-4 [--search-list-gap:1.9375rem]">
               <SearchCombobox
                 name="ciudad"
                 label="Ciudad"
