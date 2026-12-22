@@ -46,9 +46,9 @@ export function HeroFloatingCards() {
       <FloatingCard
         icon={<ShieldCheck size={20} />}
         tone="accent"
-        title="Médico verificado"
+        title="Profesional verificado"
         detail="Especialista de confianza"
-        className="top-[82%] left-[38%] animate-float"
+        className="top-[10%] left-[56%] animate-float"
       />
       <FloatingCard
         icon={<CalendarCheck size={20} />}

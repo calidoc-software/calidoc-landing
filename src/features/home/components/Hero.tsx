@@ -7,26 +7,25 @@ export function Hero({ search }: { search: ReactNode }) {
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative -mt-[4.5625rem] flex flex-col overflow-hidden lg:min-h-[90svh] bg-neutral-50 lg:-mt-[5.5625rem]"
+      className="relative z-20 -mt-[4.5625rem] flex flex-col overflow-x-clip lg:min-h-[90svh] bg-neutral-50 lg:-mt-[5.5625rem]"
     >
       <Container className="relative z-10 flex flex-1 flex-col pt-28 lg:min-h-160 lg:pt-32">
-        <div className="relative z-20 mx-auto w-full max-w-3xl">{search}</div>
-
-        <div className="relative z-10 pt-12 sm:pt-16 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:pt-8 lg:pb-20">
+        <div className="relative z-10 pt-6 sm:pt-10 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:pt-0 lg:pb-20">
           <h1
             id="hero-title"
-            className="animate-rise max-w-3xl text-4xl font-semibold sm:text-6xl lg:max-w-2xl lg:text-6xl"
+            className="animate-rise max-w-[36.25rem] text-4xl font-semibold sm:text-[3.25rem] lg:text-[3.5rem]"
           >
-            Encuentra al{" "}
+            Encuentra a tu <br className="hidden sm:inline" />
             <span className="box-decoration-clone bg-linear-to-r from-[#0098e0] via-tertiary-600 to-secondary-500 bg-clip-text text-transparent forced-colors:bg-none forced-colors:text-[CanvasText]">
               especialista ideal
             </span>
-            , estés donde estés.
+            .
           </h1>
-          <p className="animate-rise mt-8 max-w-xl text-lg leading-7 text-neutral-700 sm:text-xl sm:leading-8 lg:max-w-md [animation-delay:140ms]">
-            Encuentra profesionales de salud de confianza y reserva tu cita virtual o presencial al
-            instante.
+          <p className="animate-rise mt-6 max-w-[36.25rem] text-lg leading-7 text-neutral-700 [animation-delay:140ms]">
+            Cuidar de ti y de quienes más quieres es más sencillo. Encuentra al profesional adecuado
+            y reserva tu cita presencial o virtual en pocos pasos.
           </p>
+          <div className="relative z-20 mt-10 w-full max-w-[40rem]">{search}</div>
         </div>
       </Container>
 
