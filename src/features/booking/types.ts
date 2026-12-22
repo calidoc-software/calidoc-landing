@@ -13,6 +13,9 @@ export type PatientAppointment = {
   id: string;
   /** Pendiente de pago y dentro del plazo: se pueden editar sus datos y pagarla. */
   awaitingPayment: boolean;
+  /** El pago se capturó: la cita está confirmada. */
+  paid: boolean;
+  price: Money;
   patient: AppointmentPatient;
 };
 

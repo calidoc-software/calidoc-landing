@@ -22,7 +22,9 @@ type ScheduleAppointmentDto = {
 type PatientAppointmentDto = AppointmentPatientDto & {
   id: string;
   status: string;
+  paymentStatus: string | null;
   paymentDeadlineUtc: string | null;
+  consultationPrice: { amount: number; currency: string };
 };
 
 type CheckoutDto = {
@@ -98,6 +100,8 @@ export async function getPatientAppointment(
       // Pendiente de pago y dentro del plazo: todavía se pueden editar sus datos y pagarla.
       awaitingPayment:
         dto.status === "PendingPayment" && (Number.isNaN(deadline) || deadline > Date.now()),
+      paid: dto.paymentStatus === "Captured" || dto.paymentStatus === "DisbursedToDoctor",
+      price: dto.consultationPrice,
       patient: {
         firstName: dto.patientFirstName,
         lastName: dto.patientLastName,

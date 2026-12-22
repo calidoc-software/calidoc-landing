@@ -1,13 +1,14 @@
 export { BookingHeader } from "./components/BookingHeader";
 export { BookingSummary } from "./components/BookingSummary";
+export { ConfirmationBadge } from "./components/ConfirmationBadge";
 export {
   type BookingSelection,
   PatientDetailsForm,
   paymentHref,
 } from "./components/PatientDetailsForm";
 export { PaymentPanel } from "./components/PaymentPanel";
-export { PaymentProtectedNote } from "./components/PaymentProtectedNote";
 export { ReservationTimer } from "./components/ReservationTimer";
+export { formatTotal } from "./lib/format";
 export {
   type PatientDetailsInput,
   patientDetailsSchema,

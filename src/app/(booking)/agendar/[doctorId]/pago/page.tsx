@@ -74,6 +74,10 @@ export default async function PagoPage({
             <div className="mt-8">
               {checkout.ok ? (
                 <PaymentPanel
+                  appointmentId={appointmentId}
+                  paymentId={checkout.data.paymentId}
+                  email={tokens.user.email}
+                  confirmationHref={`${routes.booking}/${encodeURIComponent(doctorId)}/confirmacion?${detailsQuery}`}
                   cards={cards}
                   total={checkout.data.total}
                   summary={summary}

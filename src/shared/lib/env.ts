@@ -7,6 +7,10 @@ const schema = z.object({
   // Portal del paciente/médico (SPA aparte). "Mis citas" traspasa la sesión a `/auth/callback`.
   NEXT_PUBLIC_PORTAL_URL: z.url(),
   NEXT_PUBLIC_CULQI_PUBLIC_KEY: z.string().min(1).optional(),
+  // Llave RSA (pública) de Culqi: cifra los datos de la tarjeta antes de enviarlos a /v2/tokens.
+  NEXT_PUBLIC_CULQI_RSA_ID: z.string().min(1).optional(),
+  // Cuerpo base64 de la llave SPKI, sin las líneas BEGIN/END ni saltos de línea.
+  NEXT_PUBLIC_CULQI_RSA_PUBLIC_KEY: z.string().min(1).optional(),
   // Client ID de Google (público). Si falta, el acceso con Google se oculta.
   NEXT_PUBLIC_GOOGLE_CLIENT_ID: z.preprocess(
     (value) => (value === "" ? undefined : value),
@@ -26,6 +30,8 @@ const parsed = schema.safeParse({
   NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
   NEXT_PUBLIC_PORTAL_URL: process.env.NEXT_PUBLIC_PORTAL_URL,
   NEXT_PUBLIC_CULQI_PUBLIC_KEY: process.env.NEXT_PUBLIC_CULQI_PUBLIC_KEY,
+  NEXT_PUBLIC_CULQI_RSA_ID: process.env.NEXT_PUBLIC_CULQI_RSA_ID,
+  NEXT_PUBLIC_CULQI_RSA_PUBLIC_KEY: process.env.NEXT_PUBLIC_CULQI_RSA_PUBLIC_KEY,
   NEXT_PUBLIC_GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
   NEXT_PUBLIC_GEOAPIFY_API_KEY: process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY,
 });

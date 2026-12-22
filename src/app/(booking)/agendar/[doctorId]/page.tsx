@@ -3,12 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PatientAccessFlow, safeRedirectPath } from "@/features/auth";
-import {
-  BookingHeader,
-  BookingSummary,
-  PatientDetailsForm,
-  PaymentProtectedNote,
-} from "@/features/booking";
+import { BookingHeader, BookingSummary, PatientDetailsForm } from "@/features/booking";
 import { getPatientAppointment, getPatientProfile } from "@/features/booking/server";
 import { getBookingDoctor, getBookingLocation, isSlotAvailable } from "@/features/doctors/server";
 import { routes } from "@/shared/config/routes";
@@ -143,8 +138,12 @@ export default async function AgendarPage({
               </div>
 
               <div className="flex flex-col gap-4">
-                <BookingSummary doctor={doctor} location={location} slotIso={slotIso} />
-                <PaymentProtectedNote />
+                <BookingSummary
+                  doctor={doctor}
+                  location={location}
+                  slotIso={slotIso}
+                  withProtection
+                />
               </div>
             </div>
           </div>

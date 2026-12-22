@@ -9,12 +9,15 @@ export function BookingSummary({
   location,
   slotIso,
   withProtection = false,
+  paid,
 }: {
   doctor: DoctorListItem;
   location: BookingLocation;
   slotIso: string;
-  /** Incluye "Pago protegido por Calidoc" al pie (Penpot 12–14), en vez de la nota aparte. */
+  /** Incluye "Pago protegido por Calidoc" al pie: es el único formato de esta garantía en el flujo. */
   withProtection?: boolean;
+  /** Con la cita pagada (Penpot 16): muestra "Total pagado" con este monto. */
+  paid?: { amount: number; currency: string };
 }) {
   const LocationIcon = location.isVirtual ? Video : MapPin;
   return (
@@ -62,9 +65,11 @@ export function BookingSummary({
       </div>
 
       <div className="mt-5 flex items-baseline justify-between gap-4">
-        <span className="text-sm text-neutral-500">Total de la consulta</span>
+        <span className="text-sm text-neutral-500">
+          {paid ? "Total pagado" : "Total de la consulta"}
+        </span>
         <span className="text-2xl font-semibold text-neutral-900">
-          {formatTotal(location.price)}
+          {formatTotal(paid ?? location.price)}
         </span>
       </div>
 
@@ -75,7 +80,7 @@ export function BookingSummary({
             <p className="text-[0.9375rem] font-semibold text-neutral-900">
               Pago protegido por Calidoc
             </p>
-            <p className="mt-1 text-sm text-neutral-500">
+            <p className="mt-1 text-sm text-neutral-700">
               Si el especialista no te atiende, te devolvemos el 100% de tu pago.
             </p>
           </div>

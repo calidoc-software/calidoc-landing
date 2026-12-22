@@ -3,21 +3,40 @@
 import { ChevronLeft, CreditCard, Lock } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { type ReactNode, useId, useState } from "react";
+import { useRouter } from "next/navigation";
+import { type ReactNode, useId, useState, useTransition } from "react";
 import type { Money } from "@/features/doctors";
 import { cn } from "@/shared/lib/utils/cn";
 import { Button } from "@/shared/ui/Button";
 import { Radio } from "@/shared/ui/Radio";
+import { type PayAppointmentInput, payAppointment } from "../actions/pay-appointment";
+import {
+  type CardErrors,
+  type CardInput,
+  digitsOnly,
+  parseExpiry,
+  validateCard,
+} from "../lib/card";
+import { createCardToken, isCardTokenizationAvailable } from "../lib/culqi-token";
 import { formatTotal } from "../lib/format";
 import type { SavedCard } from "../types";
+import { CardFields } from "./CardFields";
+
+const emptyCard: CardInput = { number: "", expiry: "", cvv: "" };
 
 type PaymentPanelProps = {
+  appointmentId: string;
+  paymentId: string;
+  /** Correo del paciente: Culqi lo pide al tokenizar (no se muestra en el formulario). */
+  email: string;
   cards: SavedCard[];
   total: Money;
   /** Resumen de la cita y nota de pago protegido (Server Components). */
   summary: ReactNode;
   backHref: string;
   laterHref: string;
+  /** A dónde ir con el pago aprobado. */
+  confirmationHref: string;
 };
 
 const linkClass =
@@ -97,90 +116,234 @@ function MethodOption({
 }
 
 /**
- * Paso de pago (Penpot 12 y 13): medios de pago (tarjetas guardadas, tarjeta nueva y Yape) y la
- * tarjeta para pagar con el check de condiciones. El cobro con Culqi se conecta en el siguiente
- * paso: por ahora "Pagar" queda deshabilitado.
+ * Paso de pago (Penpot 12 a 14): medios de pago (tarjetas guardadas, tarjeta nueva y Yape) y la
+ * tarjeta para pagar con el check de condiciones. El botón de la derecha paga con la tarjeta guardada
+ * o con la nueva: esta se valida aquí y se tokeniza cifrada directo contra Culqi, así que los datos
+ * de la tarjeta nunca llegan a Calidoc. Yape queda para el siguiente paso.
  */
-export function PaymentPanel({ cards, total, summary, backHref, laterHref }: PaymentPanelProps) {
+export function PaymentPanel({
+  appointmentId,
+  paymentId,
+  email,
+  cards,
+  total,
+  summary,
+  backHref,
+  laterHref,
+  confirmationHref,
+}: PaymentPanelProps) {
   const name = useId();
+  const router = useRouter();
   const defaultCard = cards.find((card) => card.isDefault) ?? cards[0];
   const [method, setMethod] = useState<string | undefined>(
     defaultCard ? `card:${defaultCard.id}` : undefined,
   );
+  const [view, setView] = useState<"methods" | "card">("methods");
   const [accepted, setAccepted] = useState(Boolean(defaultCard));
+  const [saveCard, setSaveCard] = useState(false);
+  const [card, setCard] = useState<CardInput>(emptyCard);
+  const [cardErrors, setCardErrors] = useState<CardErrors>({});
+  const [error, setError] = useState<string>();
+  const [paying, startPaying] = useTransition();
   const hasCards = cards.length > 0;
   const amount = formatTotal(total);
+  const savedCardId = method?.startsWith("card:") ? method.slice(5) : undefined;
+  const newCardAvailable = isCardTokenizationAvailable();
+  const canPay = accepted && !paying && (Boolean(savedCardId) || view === "card");
+
+  function selectMethod(value: string) {
+    setError(undefined);
+    setMethod(value);
+    if (value === "new-card") setView("card");
+  }
+
+  async function charge(input: PayAppointmentInput["method"]) {
+    const result = await payAppointment({ appointmentId, paymentId, method: input });
+    if (result.ok) {
+      router.replace(confirmationHref);
+      return;
+    }
+    setError(result.message);
+    if (result.closed) router.refresh();
+  }
+
+  function pay() {
+    setError(undefined);
+    if (view !== "card") {
+      if (savedCardId) startPaying(() => charge({ type: "saved-card", savedCardId }));
+      return;
+    }
+
+    const errors = validateCard(card);
+    setCardErrors(errors);
+    const expiry = parseExpiry(card.expiry);
+    if (Object.keys(errors).length > 0 || !expiry) return;
+
+    startPaying(async () => {
+      const token = await createCardToken({
+        number: digitsOnly(card.number),
+        cvv: card.cvv,
+        month: expiry.month,
+        year: expiry.year,
+        email,
+      });
+      if (!token.ok) {
+        setError(token.message);
+        return;
+      }
+      // El token es de un solo uso: el CVV no se conserva para un segundo intento.
+      setCard((current) => ({ ...current, cvv: "" }));
+      await charge({ type: "new-card", cardToken: token.token, saveCard });
+    });
+  }
+
+  const methodsView = (
+    <>
+      <h2 className="text-2xl font-semibold text-neutral-900">Medios de pago</h2>
+      <p className="mt-1.5 text-[0.9375rem] text-neutral-500">
+        Selecciona tu método de pago preferido.
+      </p>
+
+      <fieldset className="mt-6" disabled={paying}>
+        <legend className="sr-only">Método de pago</legend>
+        {hasCards && (
+          <p className="mb-2.5 text-[0.9375rem] font-medium text-neutral-900">
+            Tus tarjetas guardadas
+          </p>
+        )}
+        <div className="flex flex-col gap-3">
+          {cards.map((card) => (
+            <MethodOption
+              key={card.id}
+              name={name}
+              value={`card:${card.id}`}
+              checked={method === `card:${card.id}`}
+              onSelect={selectMethod}
+              mark={<SavedCardMark brand={card.brand} />}
+              title={card.alias ?? `${card.brand} terminada en ${card.last4}`}
+              detail={`Tarjeta guardada · ${cardTypeLabel[card.type]}`}
+            />
+          ))}
+          <MethodOption
+            name={name}
+            value="new-card"
+            checked={method === "new-card"}
+            onSelect={selectMethod}
+            mark={<NewCardMark />}
+            title={hasCards ? "Usar una nueva tarjeta" : "Tarjeta de crédito o débito"}
+            detail={hasCards ? "Crédito o débito" : "Visa, Mastercard y otras tarjetas habilitadas"}
+          />
+          <MethodOption
+            name={name}
+            value="yape"
+            checked={method === "yape"}
+            onSelect={selectMethod}
+            mark={<YapeMark />}
+            title="Yape"
+            detail="Paga desde tu celular"
+          />
+        </div>
+      </fieldset>
+
+      {!hasCards && (
+        <div className="mt-7 flex items-start gap-3.5 rounded-control border border-neutral-200 bg-neutral-50 px-4 py-4">
+          <CreditCard aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-neutral-500" />
+          <div>
+            <p className="text-[0.9375rem] font-medium text-neutral-900">
+              ¿Quieres ahorrar tiempo en tu próxima cita?
+            </p>
+            <p className="mt-0.5 text-sm text-neutral-500">
+              Puedes guardar tu tarjeta de forma opcional al pagar.
+            </p>
+          </div>
+        </div>
+      )}
+
+      <p className="mt-8 flex items-center gap-2.5 text-[0.8125rem] text-neutral-500">
+        <Lock aria-hidden="true" className="size-4.5" />
+        Tus datos de pago son procesados por Culqi.
+      </p>
+    </>
+  );
+
+  const cardView = (
+    <>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="text-2xl font-semibold text-neutral-900">Paga con tarjeta</h2>
+        <button
+          type="button"
+          onClick={() => {
+            setView("methods");
+            setMethod(defaultCard ? `card:${defaultCard.id}` : undefined);
+          }}
+          disabled={paying}
+          className="text-sm font-medium text-primary-500 hover:text-primary-400 hover:underline"
+        >
+          Cambiar medio de pago
+        </button>
+      </div>
+      <p className="mt-1.5 text-[0.9375rem] text-neutral-500">
+        Ingresa los datos de tu tarjeta de crédito o débito.
+      </p>
+
+      <div className="mt-6 rounded-control border border-neutral-200 bg-neutral-50 p-4 sm:p-5">
+        {newCardAvailable ? (
+          <CardFields
+            value={card}
+            errors={cardErrors}
+            disabled={paying}
+            onChange={(next) => {
+              setCard(next);
+              // El error de un campo se limpia en cuanto el paciente lo corrige.
+              setCardErrors((current) =>
+                Object.fromEntries(
+                  Object.entries(current).filter(
+                    ([field]) => next[field as keyof CardInput] === card[field as keyof CardInput],
+                  ),
+                ),
+              );
+            }}
+          />
+        ) : (
+          <p role="alert" className="text-sm font-medium text-error-600">
+            El pago con tarjeta nueva no está disponible en este momento.
+          </p>
+        )}
+        <p className="mt-4 text-xs text-neutral-500">
+          Tus datos viajan cifrados directo a Culqi; Calidoc no los recibe ni los guarda.
+        </p>
+      </div>
+
+      <label className="mt-6 flex cursor-pointer items-start gap-3">
+        <input
+          type="checkbox"
+          checked={saveCard}
+          onChange={(event) => setSaveCard(event.target.checked)}
+          disabled={paying}
+          className="mt-0.5 size-4.5 shrink-0 cursor-pointer rounded accent-primary-500"
+        />
+        <span>
+          <span className="block text-[0.9375rem] text-neutral-900">
+            Guardar esta tarjeta para futuras reservas
+          </span>
+          <span className="mt-0.5 block text-[0.8125rem] text-neutral-500">
+            Opcional. Podrás eliminarla desde tu perfil.
+          </span>
+        </span>
+      </label>
+
+      <p className="mt-8 flex items-center gap-2.5 text-[0.8125rem] text-neutral-500">
+        <Lock aria-hidden="true" className="size-4.5" />
+        Pago protegido y sujeto a verificación del banco.
+      </p>
+    </>
+  );
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-[1.875rem]">
       <div className="flex flex-col gap-6">
         <section className="rounded-xl border border-neutral-200 bg-white p-6 sm:px-8 sm:py-7.5">
-          <h2 className="text-2xl font-semibold text-neutral-900">Medios de pago</h2>
-          <p className="mt-1.5 text-[0.9375rem] text-neutral-500">
-            Selecciona tu método de pago preferido.
-          </p>
-
-          <fieldset className="mt-6">
-            <legend className="sr-only">Método de pago</legend>
-            {hasCards && (
-              <p className="mb-2.5 text-[0.9375rem] font-medium text-neutral-900">
-                Tus tarjetas guardadas
-              </p>
-            )}
-            <div className="flex flex-col gap-3">
-              {cards.map((card) => (
-                <MethodOption
-                  key={card.id}
-                  name={name}
-                  value={`card:${card.id}`}
-                  checked={method === `card:${card.id}`}
-                  onSelect={setMethod}
-                  mark={<SavedCardMark brand={card.brand} />}
-                  title={card.alias ?? `${card.brand} terminada en ${card.last4}`}
-                  detail={`Tarjeta guardada · ${cardTypeLabel[card.type]}`}
-                />
-              ))}
-              <MethodOption
-                name={name}
-                value="new-card"
-                checked={method === "new-card"}
-                onSelect={setMethod}
-                mark={<NewCardMark />}
-                title={hasCards ? "Usar una nueva tarjeta" : "Tarjeta de crédito o débito"}
-                detail={
-                  hasCards ? "Crédito o débito" : "Visa, Mastercard y otras tarjetas habilitadas"
-                }
-              />
-              <MethodOption
-                name={name}
-                value="yape"
-                checked={method === "yape"}
-                onSelect={setMethod}
-                mark={<YapeMark />}
-                title="Yape"
-                detail="Paga desde tu celular"
-              />
-            </div>
-          </fieldset>
-
-          {!hasCards && (
-            <div className="mt-7 flex items-start gap-3.5 rounded-control border border-neutral-200 bg-neutral-50 px-4 py-4">
-              <CreditCard aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-neutral-500" />
-              <div>
-                <p className="text-[0.9375rem] font-medium text-neutral-900">
-                  ¿Quieres ahorrar tiempo en tu próxima cita?
-                </p>
-                <p className="mt-0.5 text-sm text-neutral-500">
-                  Puedes guardar tu tarjeta de forma opcional al pagar.
-                </p>
-              </div>
-            </div>
-          )}
-
-          <p className="mt-8 flex items-center gap-2.5 text-[0.8125rem] text-neutral-500">
-            <Lock aria-hidden="true" className="size-4.5" />
-            Tus datos de pago son procesados por Culqi.
-          </p>
+          {view === "card" ? cardView : methodsView}
         </section>
         <Link href={backHref} className={cn(linkClass, "self-start")}>
           <ChevronLeft aria-hidden="true" className="size-4" />
@@ -199,13 +362,29 @@ export function PaymentPanel({ cards, total, summary, backHref, laterHref }: Pay
               type="checkbox"
               checked={accepted}
               onChange={(event) => setAccepted(event.target.checked)}
+              disabled={paying}
               className="mt-0.5 size-4.5 shrink-0 cursor-pointer rounded accent-primary-500"
             />
             Acepto las condiciones de reserva y cancelación.
           </label>
-          {/* Pendiente (siguiente paso): cobro con Culqi según el método elegido. */}
-          <Button size="lg" shape="control" disabled className="mt-7 w-full">
-            Pagar {amount}
+          {error && (
+            <p
+              role="alert"
+              className="mt-5 rounded-control bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error-600"
+            >
+              {error}
+            </p>
+          )}
+          <Button
+            size="lg"
+            shape="control"
+            // Yape se habilita en el siguiente paso.
+            disabled={!canPay || (view === "card" && !newCardAvailable)}
+            aria-busy={paying}
+            onClick={pay}
+            className="mt-7 w-full"
+          >
+            {paying ? "Procesando pago…" : `Pagar ${amount}`}
           </Button>
           <p className="mt-4 text-center text-[0.8125rem] text-neutral-500">Procesado por Culqi</p>
         </section>
