@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { BookingHeader, BookingSummary, ConfirmationBadge, formatTotal } from "@/features/booking";
 import { getPatientAppointment } from "@/features/booking/server";
@@ -97,6 +98,12 @@ export default async function ConfirmacionPage({
                   Ir a mis citas
                   <ArrowRight aria-hidden="true" className="size-4" />
                 </a>
+                <Link
+                  href={routes.home}
+                  className="mt-4 text-[0.9375rem] font-medium text-primary-500 transition-colors hover:text-primary-400 hover:underline active:text-primary-600"
+                >
+                  Volver al inicio
+                </Link>
               </section>
 
               <BookingSummary
