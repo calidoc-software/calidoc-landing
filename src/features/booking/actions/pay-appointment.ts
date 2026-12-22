@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { ClientErrorCode, tryApi } from "@/shared/lib/api";
 import { getSessionTokens } from "@/shared/lib/auth/server-tokens";
-import { payWithNewCard, payWithSavedCard } from "../api/payments";
+import { payWithNewCard, payWithSavedCard, payWithYape } from "../api/payments";
 import { BookingErrorCode } from "../error-codes";
 
 export type PayAppointmentResult =
@@ -26,6 +26,8 @@ const payInputSchema = z.object({
       saveCard: z.boolean(),
     }),
     z.object({ type: z.literal("saved-card"), savedCardId: z.string().min(1) }),
+    // Token de Culqi de Yape: `ype_…`. El celular y el código de aprobación no llegan aquí.
+    z.object({ type: z.literal("yape"), yapeToken: z.string().startsWith("ype_") }),
   ]),
 });
 
@@ -33,7 +35,7 @@ export type PayAppointmentInput = z.infer<typeof payInputSchema>;
 
 const NETWORK_CODES: string[] = [ClientErrorCode.Network, ClientErrorCode.Timeout];
 
-/** Cobra la cita con tarjeta (nueva o guardada). Solo `Captured` cuenta como pago aprobado. */
+/** Cobra la cita con tarjeta (nueva o guardada) o Yape. Solo `Captured` cuenta como pago aprobado. */
 export async function payAppointment(input: PayAppointmentInput): Promise<PayAppointmentResult> {
   const parsed = payInputSchema.safeParse(input);
   if (!parsed.success) {
@@ -43,34 +45,50 @@ export async function payAppointment(input: PayAppointmentInput): Promise<PayApp
   if (!session) return { ok: false, message: "Tu sesión expiró. Vuelve a ingresar para pagar." };
 
   const { appointmentId, paymentId, method } = parsed.data;
-  const result = await tryApi(
-    method.type === "new-card"
-      ? payWithNewCard(session.accessToken, {
+  const charge = () => {
+    switch (method.type) {
+      case "new-card":
+        return payWithNewCard(session.accessToken, {
           appointmentId,
           paymentId,
           cardToken: method.cardToken,
           saveCard: method.saveCard,
-        })
-      : payWithSavedCard(session.accessToken, {
+        });
+      case "saved-card":
+        return payWithSavedCard(session.accessToken, {
           appointmentId,
           paymentId,
           savedCardId: method.savedCardId,
-        }),
-  );
+        });
+      case "yape":
+        return payWithYape(session.accessToken, {
+          appointmentId,
+          paymentId,
+          yapeToken: method.yapeToken,
+        });
+    }
+  };
+  const result = await tryApi(charge());
 
+  const isYape = method.type === "yape";
   if (result.ok) {
     return result.data === "Captured"
       ? { ok: true }
       : {
           ok: false,
-          message: "Tu banco no confirmó el pago. Revisa tus datos o usa otra tarjeta.",
+          message: isYape
+            ? "Yape no confirmó el pago. Genera un nuevo código e inténtalo otra vez."
+            : "Tu banco no confirmó el pago. Revisa tus datos o usa otra tarjeta.",
         };
   }
 
   const { code, status, detail } = result.error;
   if (code === BookingErrorCode.PaymentDeclined) {
     // El mensaje viene de Culqi y está pensado para el usuario ("Tu tarjeta no tiene fondos…").
-    return { ok: false, message: detail || "Tu tarjeta fue rechazada. Prueba con otra tarjeta." };
+    const fallback = isYape
+      ? "Yape rechazó el pago. Genera un nuevo código e inténtalo otra vez."
+      : "Tu tarjeta fue rechazada. Prueba con otra tarjeta.";
+    return { ok: false, message: detail || fallback };
   }
   if (status === 404 || status === 409) {
     return {

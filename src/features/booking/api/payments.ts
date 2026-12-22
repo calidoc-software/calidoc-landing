@@ -37,3 +37,16 @@ export async function payWithSavedCard(
   );
   return charge.status;
 }
+
+/** Cobra la cita con el token de Culqi de Yape (`ype_…`), creado con el celular y el código. */
+export async function payWithYape(
+  token: string,
+  data: { appointmentId: string; paymentId: string; yapeToken: string },
+): Promise<string> {
+  const charge = await api.post<PaymentChargeDto>(
+    paymentPath(data.appointmentId, "yape"),
+    { appointmentPaymentId: data.paymentId, token: data.yapeToken },
+    { token },
+  );
+  return charge.status;
+}

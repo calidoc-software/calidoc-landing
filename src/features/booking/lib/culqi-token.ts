@@ -13,7 +13,7 @@ export type CardTokenRequest = {
   email: string;
 };
 
-export type CardTokenResult = { ok: true; token: string } | { ok: false; message: string };
+export type TokenResult = { ok: true; token: string } | { ok: false; message: string };
 
 const GENERIC_ERROR = "No pudimos validar tu tarjeta. Revisa los datos e inténtalo de nuevo.";
 
@@ -69,7 +69,7 @@ async function encryptPayload(payload: object, rsaPublicKey: string) {
  * Tokeniza una tarjeta directo contra Culqi desde el navegador: los datos viajan cifrados a
  * Culqi y nunca pasan por Calidoc. Devuelve un token `tkn_…` de un solo uso (vence en 5 minutos).
  */
-export async function createCardToken(card: CardTokenRequest): Promise<CardTokenResult> {
+export async function createCardToken(card: CardTokenRequest): Promise<TokenResult> {
   const publicKey = env.NEXT_PUBLIC_CULQI_PUBLIC_KEY;
   const rsaId = env.NEXT_PUBLIC_CULQI_RSA_ID;
   const rsaPublicKey = env.NEXT_PUBLIC_CULQI_RSA_PUBLIC_KEY;
@@ -111,6 +111,62 @@ export async function createCardToken(card: CardTokenRequest): Promise<CardToken
       return { ok: true, token: data.id };
     }
     return { ok: false, message: data?.user_message ?? GENERIC_ERROR };
+  } catch {
+    return {
+      ok: false,
+      message: "No pudimos conectar con el procesador de pagos. Revisa tu conexión.",
+    };
+  }
+}
+
+export type YapeTokenRequest = {
+  /** Celular de 9 dígitos, sin +51. */
+  phone: string;
+  /** Código de aprobación de 6 dígitos que genera la app de Yape (vence en 2 minutos). */
+  otp: string;
+  /** En soles; Culqi lo pide en céntimos. */
+  amount: number;
+};
+
+/**
+ * Tokeniza un pago con Yape directo contra Culqi (`/v2/tokens/yape`, llave pública, sin cifrado
+ * RSA). Devuelve un token `ype_…` de un solo uso; el celular y el código no pasan por Calidoc.
+ */
+export async function createYapeToken(yape: YapeTokenRequest): Promise<TokenResult> {
+  const publicKey = env.NEXT_PUBLIC_CULQI_PUBLIC_KEY;
+  if (!publicKey) {
+    return { ok: false, message: "El pago con Yape no está disponible en este momento." };
+  }
+
+  try {
+    const response = await fetch(`${TOKENS_URL}/yape`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${publicKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        number_phone: yape.phone,
+        otp: yape.otp,
+        amount: String(Math.round(yape.amount * 100)),
+      }),
+      credentials: "omit",
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(20_000),
+    });
+    const data = (await response.json().catch(() => null)) as {
+      object?: string;
+      id?: string;
+      user_message?: string;
+    } | null;
+
+    if (response.ok && data?.object === "token" && data.id?.startsWith("ype_")) {
+      return { ok: true, token: data.id };
+    }
+    return {
+      ok: false,
+      message:
+        data?.user_message ??
+        "No pudimos validar el pago con Yape. Revisa el celular y genera un nuevo código.",
+    };
   } catch {
     return {
       ok: false,

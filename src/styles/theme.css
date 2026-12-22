@@ -43,6 +43,11 @@
   --color-accent-500: #e1873d;
   --color-accent-600: #c06b26;
 
+  /* Yape: marca de un medio de pago, no de Calidoc. Solo en su modal de pago. */
+  --color-yape-50: #faf5fc;
+  --color-yape-100: #efe3f5;
+  --color-yape-700: #742284;
+
   --color-neutral-50: #f7fafb;
   --color-neutral-100: #edf2f4;
   --color-neutral-200: #dce4e8;

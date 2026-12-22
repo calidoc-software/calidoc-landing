@@ -21,6 +21,7 @@ import { createCardToken, isCardTokenizationAvailable } from "../lib/culqi-token
 import { formatTotal } from "../lib/format";
 import type { SavedCard } from "../types";
 import { CardFields } from "./CardFields";
+import { YapeDialog } from "./YapeDialog";
 
 const emptyCard: CardInput = { number: "", expiry: "", cvv: "" };
 
@@ -116,10 +117,10 @@ function MethodOption({
 }
 
 /**
- * Paso de pago (Penpot 12 a 14): medios de pago (tarjetas guardadas, tarjeta nueva y Yape) y la
+ * Paso de pago (Penpot 12 a 15): medios de pago (tarjetas guardadas, tarjeta nueva y Yape) y la
  * tarjeta para pagar con el check de condiciones. El botón de la derecha paga con la tarjeta guardada
  * o con la nueva: esta se valida aquí y se tokeniza cifrada directo contra Culqi, así que los datos
- * de la tarjeta nunca llegan a Calidoc. Yape queda para el siguiente paso.
+ * de la tarjeta nunca llegan a Calidoc. Yape se paga desde su modal, con el celular y el código.
  */
 export function PaymentPanel({
   appointmentId,
@@ -145,32 +146,44 @@ export function PaymentPanel({
   const [cardErrors, setCardErrors] = useState<CardErrors>({});
   const [error, setError] = useState<string>();
   const [paying, startPaying] = useTransition();
+  const [yapeOpen, setYapeOpen] = useState(false);
   const hasCards = cards.length > 0;
   const amount = formatTotal(total);
   const savedCardId = method?.startsWith("card:") ? method.slice(5) : undefined;
   const newCardAvailable = isCardTokenizationAvailable();
-  const canPay = accepted && !paying && (Boolean(savedCardId) || view === "card");
+  const isYape = view === "methods" && method === "yape";
+  const canPay = accepted && !paying && (Boolean(savedCardId) || view === "card" || isYape);
 
   function selectMethod(value: string) {
     setError(undefined);
     setMethod(value);
     if (value === "new-card") setView("card");
+    if (value === "yape") setYapeOpen(true);
   }
 
+  /** Cobra la cita; devuelve el mensaje de error si el pago no se aprobó. */
   async function charge(input: PayAppointmentInput["method"]) {
     const result = await payAppointment({ appointmentId, paymentId, method: input });
     if (result.ok) {
       router.replace(confirmationHref);
-      return;
+      return undefined;
     }
-    setError(result.message);
     if (result.closed) router.refresh();
+    return result.message;
   }
 
   function pay() {
     setError(undefined);
+    if (isYape) {
+      setYapeOpen(true);
+      return;
+    }
     if (view !== "card") {
-      if (savedCardId) startPaying(() => charge({ type: "saved-card", savedCardId }));
+      if (savedCardId) {
+        startPaying(async () => {
+          setError(await charge({ type: "saved-card", savedCardId }));
+        });
+      }
       return;
     }
 
@@ -193,7 +206,7 @@ export function PaymentPanel({
       }
       // El token es de un solo uso: el CVV no se conserva para un segundo intento.
       setCard((current) => ({ ...current, cvv: "" }));
-      await charge({ type: "new-card", cardToken: token.token, saveCard });
+      setError(await charge({ type: "new-card", cardToken: token.token, saveCard }));
     });
   }
 
@@ -245,7 +258,17 @@ export function PaymentPanel({
         </div>
       </fieldset>
 
-      {!hasCards && (
+      {method === "yape" && (
+        <button
+          type="button"
+          onClick={() => setYapeOpen(true)}
+          className="mt-4 w-full rounded-control border border-neutral-200 bg-neutral-50 px-4 py-4 text-left text-[0.9375rem] text-neutral-700 transition-colors hover:border-neutral-300"
+        >
+          Completa la autorización en el cuadro de pago.
+        </button>
+      )}
+
+      {!hasCards && method !== "yape" && (
         <div className="mt-7 flex items-start gap-3.5 rounded-control border border-neutral-200 bg-neutral-50 px-4 py-4">
           <CreditCard aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-neutral-500" />
           <div>
@@ -261,7 +284,7 @@ export function PaymentPanel({
 
       <p className="mt-8 flex items-center gap-2.5 text-[0.8125rem] text-neutral-500">
         <Lock aria-hidden="true" className="size-4.5" />
-        Tus datos de pago son procesados por Culqi.
+        Procesamos tu pago de forma segura.
       </p>
     </>
   );
@@ -378,21 +401,36 @@ export function PaymentPanel({
           <Button
             size="lg"
             shape="control"
-            // Yape se habilita en el siguiente paso.
             disabled={!canPay || (view === "card" && !newCardAvailable)}
             aria-busy={paying}
             onClick={pay}
             className="mt-7 w-full"
           >
-            {paying ? "Procesando pago…" : `Pagar ${amount}`}
+            {paying
+              ? "Procesando pago…"
+              : isYape
+                ? `Pagar con Yape · ${amount}`
+                : `Pagar ${amount}`}
           </Button>
-          <p className="mt-4 text-center text-[0.8125rem] text-neutral-500">Procesado por Culqi</p>
+          <p className="mt-4 text-center text-[0.8125rem] text-neutral-500">
+            Procesamos tu pago de forma segura.
+          </p>
         </section>
         {/* <a> y no <Link>: /mis-citas pide un código de traspaso al portal en cada visita. */}
         <a href={laterHref} className={cn(linkClass, "self-center")}>
           Pagar más tarde desde Mis citas
         </a>
       </div>
+
+      {yapeOpen && (
+        <YapeDialog
+          total={total}
+          accepted={accepted}
+          onAcceptedChange={setAccepted}
+          onPay={(yapeToken) => charge({ type: "yape", yapeToken })}
+          onClose={() => setYapeOpen(false)}
+        />
+      )}
     </div>
   );
 }
