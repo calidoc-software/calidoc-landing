@@ -108,8 +108,10 @@ export default async function AgendarPage({
                   ) : user ? (
                     <PatientDetailsForm
                       account={{
-                        name: `${profile?.firstName ?? user.firstName} ${profile?.lastName ?? user.lastName}`,
+                        firstName: profile?.firstName ?? user.firstName,
+                        lastName: profile?.lastName ?? user.lastName,
                         email: profile?.email ?? user.email,
+                        profilePhotoUrl: profile?.photoUrl ?? user.profilePhotoUrl,
                       }}
                       initial={{
                         nombres:

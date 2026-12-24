@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { useId, useState, useTransition } from "react";
 import { routes } from "@/shared/config/routes";
 import { revokeSession } from "@/shared/lib/auth/logout";
+import { Avatar, type AvatarPerson } from "@/shared/ui/Avatar";
 import { Button, ButtonLink } from "@/shared/ui/Button";
 import { Radio } from "@/shared/ui/Radio";
 import { TextField } from "@/shared/ui/TextField";
@@ -21,7 +22,8 @@ export type BookingSelection = {
 };
 
 type PatientDetailsFormProps = {
-  account: { name: string; email: string };
+  /** Cuenta con sesión: nombre, correo y foto (si no tiene foto, se muestran sus iniciales). */
+  account: AvatarPerson & { email: string };
   initial: PatientDetailsInput;
   booking: BookingSelection;
   /** A dónde ir para elegir otro horario si este ya no se puede reservar. */
@@ -95,11 +97,11 @@ export function PatientDetailsForm({
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-3 rounded-control border border-neutral-200 bg-neutral-50 px-4 py-3">
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary-50 text-secondary-600">
-          <Check aria-hidden="true" className="size-4" />
-        </span>
+        <Avatar user={account} className="size-13 text-base" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[0.9375rem] font-medium text-neutral-900">{account.name}</p>
+          <p className="truncate text-[0.9375rem] font-semibold text-neutral-900">
+            {account.firstName} {account.lastName}
+          </p>
           <p className="truncate text-sm text-neutral-500">{account.email}</p>
         </div>
         {/* Con la cita ya reservada no se cambia de cuenta: la reserva es de esta. */}
