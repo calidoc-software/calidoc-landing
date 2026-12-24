@@ -7,17 +7,19 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { routes } from "@/shared/config/routes";
+import { env } from "@/shared/lib/env";
 import { cn } from "@/shared/lib/utils/cn";
 import { Button } from "@/shared/ui/Button";
 import { OtpField } from "@/shared/ui/OtpField";
 import { PasswordField } from "@/shared/ui/PasswordField";
 import { TextField } from "@/shared/ui/TextField";
 import { login } from "../actions/login";
+import { continueWithGoogle } from "../actions/login-with-google";
 import { completeAccount, requestAccessCode, verifyAccessCode } from "../actions/patient-access";
 import { type LoginField, loginSchema } from "../schemas/login.schema";
 import { OTP_LENGTH } from "../schemas/otp.schema";
 import type { CompleteAccountField } from "../schemas/patient-access.schema";
-import { GoogleButton } from "./GoogleButton";
+import { GoogleLoginButton } from "./GoogleLoginButton";
 
 type Step =
   | { name: "email"; email?: string }
@@ -190,6 +192,7 @@ export function PatientAccessFlow({ variant = "page", onSignedIn }: PatientAcces
         titleRef={titleRef}
         initialEmail={step.email}
         onPassword={(email) => setStep({ name: "password", email })}
+        onSignedIn={finish}
         onSent={(email, resendAfterSeconds) =>
           setStep({ name: "code", email, resendAt: Date.now() + resendAfterSeconds * 1000 })
         }
@@ -241,17 +244,35 @@ function EmailStep({
   initialEmail = "",
   onPassword,
   onSent,
+  onSignedIn,
 }: {
   variant: AccessVariant;
   titleRef: TitleRef;
   initialEmail?: string;
   onPassword: (email: string) => void;
+  onSignedIn: () => Promise<void>;
   onSent: (email: string, resendAfterSeconds: number) => void;
 }) {
   const [email, setEmail] = useState(initialEmail);
   const [fieldError, setFieldError] = useState<string>();
   const [formError, setFormError] = useState<string>();
-  const [pending, startTransition] = useTransition();
+  const [sending, startTransition] = useTransition();
+  const [googlePending, startGoogle] = useTransition();
+  const pending = sending || googlePending;
+
+  // Entra con Google y, si la cuenta no existe, la crea con sus datos de Google en el mismo paso.
+  function handleGoogleCode(code: string) {
+    setFieldError(undefined);
+    setFormError(undefined);
+    startGoogle(async () => {
+      const result = await continueWithGoogle(code);
+      if (result.ok) {
+        await onSignedIn();
+        return;
+      }
+      setFormError(result.message);
+    });
+  }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -301,21 +322,35 @@ function EmailStep({
         <FormError message={formError} />
         <SubmitButton
           variant={variant}
-          pending={pending}
+          pending={sending}
+          disabled={pending}
           label="Enviar código"
           pendingLabel="Enviando código…"
         />
       </form>
 
-      <div
-        className={cn("flex items-center gap-3 text-sm text-neutral-500", dialog ? "my-6" : "my-5")}
-      >
-        <span className="h-px flex-1 bg-neutral-200" />
-        {dialog ? "o" : "o continúa con"}
-        <span className="h-px flex-1 bg-neutral-200" />
-      </div>
-      {/* Pendiente (siguiente fase): acceso con Google. */}
-      <GoogleButton shape={dialog ? "pill" : "control"} disabled />
+      {/* Sin client ID de Google configurado no se muestra la opción (igual que en /login). */}
+      {env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && (
+        <>
+          <div
+            className={cn(
+              "flex items-center gap-3 text-sm text-neutral-500",
+              dialog ? "my-6" : "my-5",
+            )}
+          >
+            <span className="h-px flex-1 bg-neutral-200" />
+            {dialog ? "o" : "o continúa con"}
+            <span className="h-px flex-1 bg-neutral-200" />
+          </div>
+          <GoogleLoginButton
+            shape={dialog ? "pill" : "control"}
+            onCode={handleGoogleCode}
+            onError={(message) => setFormError(message)}
+            disabled={pending}
+            busy={googlePending}
+          />
+        </>
+      )}
       <p className="mt-5 text-center">
         <button
           type="button"

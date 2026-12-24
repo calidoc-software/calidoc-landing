@@ -8,9 +8,11 @@ type GoogleLoginButtonProps = {
   onCode: (code: string) => void;
   onError: (message: string) => void;
   disabled?: boolean;
+  shape?: "pill" | "control";
+  busy?: boolean;
 };
 
-function Trigger({ onCode, onError, disabled }: GoogleLoginButtonProps) {
+function Trigger({ onCode, onError, disabled, shape, busy }: GoogleLoginButtonProps) {
   const start = useGoogleLogin({
     flow: "auth-code",
     scope: "openid email profile",
@@ -24,7 +26,9 @@ function Trigger({ onCode, onError, disabled }: GoogleLoginButtonProps) {
     },
   });
 
-  return <GoogleButton onClick={() => start()} disabled={disabled} />;
+  return (
+    <GoogleButton onClick={() => start()} disabled={disabled} shape={shape} aria-busy={busy} />
+  );
 }
 
 /** Botón propio de Google: abre el popup de autorización y entrega el código al formulario. */
