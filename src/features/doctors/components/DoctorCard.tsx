@@ -10,12 +10,45 @@ import { groupSlotsByDay } from "../lib/slots";
 import type { DoctorListItem, DoctorLocationSummary, DoctorSummary } from "../types";
 import { DoctorAvatar } from "./DoctorAvatar";
 
-/** "Consultorio Surco · En línea"; solo virtual → "Consulta en línea". */
-function locationsText(summary: DoctorSummary) {
-  const names = [...summary.locationNames];
-  if (summary.hasVirtualLocation) names.push(names.length ? "En línea" : "Consulta en línea");
-  return names.join(" · ");
+/** Hasta este número de sedes presenciales se listan por nombre; con más, se muestra el total. */
+const MAX_NAMED_LOCATIONS = 2;
+
+/**
+ * Sedes en línea, separadas por una barra: "[pin] San Isidro | [cámara] Virtual",
+ * "[pin] 3 sedes | [cámara] Virtual". El resumen ya viene filtrado por la modalidad buscada.
+ */
+function LocationsLine({ summary }: { summary: DoctorSummary }) {
+  const names = summary.locationNames;
+  const physical = names.length > MAX_NAMED_LOCATIONS ? [`${names.length} sedes`] : names;
+
+  // Cada elemento lleva la barra a su izquierda; la lista se corre hacia la izquierda y el contenedor
+  // la recorta, así no queda una barra suelta al inicio de cada línea cuando el texto se parte.
+  return (
+    <div className="min-w-0 overflow-hidden">
+      <ul
+        aria-label="Sedes"
+        className="-ml-[1.5625rem] flex flex-wrap items-center gap-y-1 text-sm text-neutral-900"
+      >
+        {physical.map((label, index) => (
+          <li key={label} className={ITEM}>
+            {index === 0 && (
+              <MapPin aria-hidden="true" className="size-4 shrink-0 text-neutral-500" />
+            )}
+            {label}
+          </li>
+        ))}
+        {summary.hasVirtualLocation && (
+          <li className={ITEM}>
+            <Video aria-hidden="true" className="size-4 shrink-0 text-neutral-500" />
+            Virtual
+          </li>
+        )}
+      </ul>
+    </div>
+  );
 }
+
+const ITEM = "ml-3 flex items-center gap-2 border-l border-neutral-300 pl-3";
 
 function priceText(summary: DoctorSummary) {
   if (!summary.priceFrom) return null;
@@ -32,16 +65,11 @@ function SummaryDetails({
   onToggle,
 }: { summary: DoctorSummary } & ToggleProps) {
   const price = priceText(summary);
-  const onlyVirtual = summary.locationNames.length === 0 && summary.hasVirtualLocation;
-  const LocationIcon = onlyVirtual ? Video : MapPin;
 
   return (
     <>
       <div className="flex items-start justify-between gap-4">
-        <p className="flex min-w-0 items-start gap-2 text-sm text-neutral-900">
-          <LocationIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-neutral-500" />
-          <span>{locationsText(summary)}</span>
-        </p>
+        <LocationsLine summary={summary} />
         {price && (
           <p className="shrink-0 text-sm text-neutral-500">
             {price.prefix && <span>{price.prefix} </span>}
