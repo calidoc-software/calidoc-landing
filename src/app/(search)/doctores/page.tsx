@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LoginDialogProvider } from "@/features/auth";
 import {
   DoctorResults,
   doctorSearchKey,
@@ -51,12 +52,15 @@ export default async function DoctorsSearchPage({ searchParams }: PageProps<"/do
       specialties={specialties.map(({ slug, name }) => ({ value: slug, label: name }))}
       departments={departments.map(({ code, name }) => ({ value: code, label: name }))}
     >
-      <Header search={<SearchSummary />} />
-      <main id="contenido" className="flex-1">
-        <Container className="py-6 lg:py-8">
-          <DoctorResults key={doctorSearchKey(search)} search={search} />
-        </Container>
-      </main>
+      {/* Iniciar sesión abre un modal: no se pierde la búsqueda ni el horario elegido. */}
+      <LoginDialogProvider>
+        <Header search={<SearchSummary />} />
+        <main id="contenido" className="flex-1">
+          <Container className="py-6 lg:py-8">
+            <DoctorResults key={doctorSearchKey(search)} search={search} />
+          </Container>
+        </main>
+      </LoginDialogProvider>
     </SearchFiltersProvider>
   );
 }

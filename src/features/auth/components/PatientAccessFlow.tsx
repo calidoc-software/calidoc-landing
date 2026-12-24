@@ -1,11 +1,13 @@
 "use client";
 
 import { ArrowRight, Check, ChevronLeft } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { routes } from "@/shared/config/routes";
+import { cn } from "@/shared/lib/utils/cn";
 import { Button } from "@/shared/ui/Button";
 import { OtpField } from "@/shared/ui/OtpField";
 import { PasswordField } from "@/shared/ui/PasswordField";
@@ -22,6 +24,12 @@ type Step =
   | { name: "password"; email: string }
   | { name: "code"; email: string; resendAt: number }
   | { name: "account"; email: string };
+
+/**
+ * `page`: dentro de la página de reserva (Penpot 06 → 08, 11). `dialog`: en el modal de acceso
+ * de la búsqueda (Penpot 21 → 25), centrado, con el isotipo y botones pill.
+ */
+export type AccessVariant = "page" | "dialog";
 
 const titleClass = "text-2xl font-semibold text-neutral-900 outline-none";
 const textClass = "mt-1.5 text-[0.9375rem] text-neutral-500";
@@ -64,13 +72,95 @@ function useSecondsLeft(until: number) {
 const formatCountdown = (seconds: number) =>
   `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 
+type TitleRef = React.RefObject<HTMLHeadingElement | null>;
+
+/** Título y texto de cada paso: a la izquierda en la página; centrado y con isotipo en el modal. */
+function StepHeader({
+  variant,
+  titleRef,
+  title,
+  children,
+}: {
+  variant: AccessVariant;
+  titleRef: TitleRef;
+  title: string;
+  children?: React.ReactNode;
+}) {
+  if (variant === "page") {
+    return (
+      <>
+        <h2 ref={titleRef} tabIndex={-1} className={titleClass}>
+          {title}
+        </h2>
+        {children && <div className={textClass}>{children}</div>}
+      </>
+    );
+  }
+  return (
+    <div className="flex flex-col items-center text-center">
+      <Image
+        src="/logos/isologo-mark.png"
+        alt=""
+        width={160}
+        height={157}
+        className="h-13 w-auto"
+      />
+      <h2
+        ref={titleRef}
+        tabIndex={-1}
+        className="mt-4 text-[1.6875rem] font-semibold text-neutral-900 outline-none"
+      >
+        {title}
+      </h2>
+      {children && <div className="mt-1.5 text-[0.9375rem] text-neutral-500">{children}</div>}
+    </div>
+  );
+}
+
+/** Botón principal del paso: control con flecha en la página, pill sin flecha en el modal. */
+function SubmitButton({
+  variant,
+  pending,
+  label,
+  pendingLabel,
+  disabled,
+  className,
+}: {
+  variant: AccessVariant;
+  pending: boolean;
+  label: string;
+  pendingLabel: string;
+  disabled?: boolean;
+  className?: string;
+}) {
+  return (
+    <Button
+      type="submit"
+      size="lg"
+      shape={variant === "page" ? "control" : "pill"}
+      disabled={disabled ?? pending}
+      aria-busy={pending}
+      className={className}
+    >
+      {pending ? pendingLabel : label}
+      {!pending && variant === "page" && <ArrowRight aria-hidden="true" className="size-4" />}
+    </Button>
+  );
+}
+
+type PatientAccessFlowProps = {
+  variant?: AccessVariant;
+  /** Se llama con la sesión ya iniciada y la página re-renderizada (p. ej. para cerrar el modal). */
+  onSignedIn?: () => void;
+};
+
 /**
- * Acceso del paciente sin contraseña (Penpot 06 → 07 → 08): correo, código de 6 dígitos y, si el
- * correo no tiene cuenta, sus datos. Al terminar la sesión queda iniciada en el servidor y la página
- * se vuelve a renderizar con ella. Con contraseña (Penpot 11) se entra directo, sin código. Google
- * se habilita en la siguiente fase.
+ * Acceso del paciente sin contraseña: correo, código de 6 dígitos y, si el correo no tiene cuenta,
+ * sus datos. Al terminar la sesión queda iniciada en el servidor y la página se vuelve a renderizar
+ * con ella, sin perder el estado de la página. Con contraseña se entra directo, sin código. Google se
+ * habilita en la siguiente fase.
  */
-export function PatientAccessFlow() {
+export function PatientAccessFlow({ variant = "page", onSignedIn }: PatientAccessFlowProps) {
   const [step, setStep] = useState<Step>({ name: "email" });
   const titleRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
@@ -90,11 +180,13 @@ export function PatientAccessFlow() {
     // La sesión se creó en el servidor: se relee para el header y se re-renderiza la página.
     await update();
     router.refresh();
+    onSignedIn?.();
   }
 
   if (step.name === "email") {
     return (
       <EmailStep
+        variant={variant}
         titleRef={titleRef}
         initialEmail={step.email}
         onPassword={(email) => setStep({ name: "password", email })}
@@ -107,6 +199,7 @@ export function PatientAccessFlow() {
   if (step.name === "password") {
     return (
       <PasswordStep
+        variant={variant}
         titleRef={titleRef}
         initialEmail={step.email}
         onBack={(email) => setStep({ name: "email", email })}
@@ -117,6 +210,7 @@ export function PatientAccessFlow() {
   if (step.name === "code") {
     return (
       <CodeStep
+        variant={variant}
         key={step.resendAt}
         titleRef={titleRef}
         email={step.email}
@@ -132,6 +226,7 @@ export function PatientAccessFlow() {
   }
   return (
     <AccountStep
+      variant={variant}
       titleRef={titleRef}
       email={step.email}
       onRestart={() => setStep({ name: "email" })}
@@ -140,14 +235,14 @@ export function PatientAccessFlow() {
   );
 }
 
-type TitleRef = React.RefObject<HTMLHeadingElement | null>;
-
 function EmailStep({
+  variant,
   titleRef,
   initialEmail = "",
   onPassword,
   onSent,
 }: {
+  variant: AccessVariant;
   titleRef: TitleRef;
   initialEmail?: string;
   onPassword: (email: string) => void;
@@ -170,23 +265,31 @@ function EmailStep({
     });
   }
 
+  const dialog = variant === "dialog";
+
   return (
     <div>
-      <h2 ref={titleRef} tabIndex={-1} className={titleClass}>
-        Ingresa para continuar
-      </h2>
-      <p className={textClass}>
+      <StepHeader
+        variant={variant}
+        titleRef={titleRef}
+        title={dialog ? "Ingresa a tu cuenta" : "Ingresa para continuar"}
+      >
         Te enviaremos un código de 6 dígitos para iniciar sesión o crear una cuenta.
-      </p>
+      </StepHeader>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className={dialog ? "mt-5 flex flex-col gap-5" : "mt-6 flex flex-col gap-4"}
+      >
         <TextField
           label="Correo electrónico"
           type="email"
           name="email"
           autoComplete="email"
           inputMode="email"
-          placeholder="nombre@correo.com"
+          placeholder={dialog ? "tucorreo@ejemplo.com" : "nombre@correo.com"}
+          autoFocus={dialog}
           value={email}
           onChange={(event) => {
             setEmail(event.target.value);
@@ -196,18 +299,23 @@ function EmailStep({
           disabled={pending}
         />
         <FormError message={formError} />
-        <Button type="submit" size="lg" shape="control" disabled={pending} aria-busy={pending}>
-          {pending ? "Enviando código…" : "Enviar código"}
-          {!pending && <ArrowRight aria-hidden="true" className="size-4" />}
-        </Button>
+        <SubmitButton
+          variant={variant}
+          pending={pending}
+          label="Enviar código"
+          pendingLabel="Enviando código…"
+        />
       </form>
 
-      <div className="my-5 flex items-center gap-3 text-sm text-neutral-500">
-        <span className="h-px flex-1 bg-neutral-200" />o continúa con
+      <div
+        className={cn("flex items-center gap-3 text-sm text-neutral-500", dialog ? "my-6" : "my-5")}
+      >
+        <span className="h-px flex-1 bg-neutral-200" />
+        {dialog ? "o" : "o continúa con"}
         <span className="h-px flex-1 bg-neutral-200" />
       </div>
       {/* Pendiente (siguiente fase): acceso con Google. */}
-      <GoogleButton shape="control" disabled />
+      <GoogleButton shape={dialog ? "pill" : "control"} disabled />
       <p className="mt-5 text-center">
         <button
           type="button"
@@ -226,11 +334,13 @@ type LoginErrors = Partial<Record<LoginField, string>>;
 
 /** Acceso con correo y contraseña (Penpot 11). Sin "olvidé mi contraseña" para no sumar pasos. */
 function PasswordStep({
+  variant,
   titleRef,
   initialEmail,
   onBack,
   onSignedIn,
 }: {
+  variant: AccessVariant;
   titleRef: TitleRef;
   initialEmail: string;
   onBack: (email: string) => void;
@@ -267,21 +377,28 @@ function PasswordStep({
     });
   }
 
+  const dialog = variant === "dialog";
+
   return (
     <div>
-      <h2 ref={titleRef} tabIndex={-1} className={titleClass}>
-        Ingresa a tu cuenta
-      </h2>
-      <p className={textClass}>Usa tu correo y contraseña para continuar con tu reserva.</p>
+      <StepHeader variant={variant} titleRef={titleRef} title="Ingresa a tu cuenta">
+        {dialog
+          ? "Usa tu correo y contraseña para iniciar sesión."
+          : "Usa tu correo y contraseña para continuar con tu reserva."}
+      </StepHeader>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className={dialog ? "mt-5 flex flex-col gap-5" : "mt-6 flex flex-col gap-4"}
+      >
         <TextField
           label="Correo electrónico"
           type="email"
           name="email"
           autoComplete="email"
           inputMode="email"
-          placeholder="nombre@correo.com"
+          placeholder={dialog ? "tucorreo@ejemplo.com" : "nombre@correo.com"}
           value={values.correo}
           onChange={(event) => change("correo", event.target.value)}
           error={errors.correo}
@@ -298,17 +415,13 @@ function PasswordStep({
           disabled={pending}
         />
         <FormError message={formError} />
-        <Button
-          type="submit"
-          size="lg"
-          shape="control"
-          disabled={pending}
-          aria-busy={pending}
+        <SubmitButton
+          variant={variant}
+          pending={pending}
+          label="Iniciar sesión"
+          pendingLabel="Iniciando sesión…"
           className="mt-1"
-        >
-          {pending ? "Iniciando sesión…" : "Iniciar sesión"}
-          {!pending && <ArrowRight aria-hidden="true" className="size-4" />}
-        </Button>
+        />
       </form>
 
       <p className="mt-5 text-center">
@@ -326,6 +439,7 @@ function PasswordStep({
 }
 
 function CodeStep({
+  variant,
   titleRef,
   email,
   resendAt,
@@ -334,6 +448,7 @@ function CodeStep({
   onSignedIn,
   onNewAccount,
 }: {
+  variant: AccessVariant;
   titleRef: TitleRef;
   email: string;
   resendAt: number;
@@ -392,6 +507,75 @@ function CodeStep({
 
   const busy = pending || resending;
 
+  const resendNotice = (
+    <>
+      <p aria-live="polite" className="text-center text-sm text-neutral-500">
+        {secondsLeft > 0 ? (
+          `¿No recibiste el código? Reenviar en ${formatCountdown(secondsLeft)}`
+        ) : (
+          <>
+            ¿No recibiste el código?{" "}
+            <button type="button" onClick={resend} disabled={busy} className={linkClass}>
+              {resending ? "Reenviando…" : "Reenviar código"}
+            </button>
+          </>
+        )}
+      </p>
+      {notice && secondsLeft > 0 && (
+        <p className="mt-1 text-center text-sm text-secondary-600">{notice}</p>
+      )}
+    </>
+  );
+
+  if (variant === "dialog") {
+    // Penpot 22: correo bajo el texto, casillas a todo el ancho, reenvío antes del botón.
+    return (
+      <div>
+        <StepHeader variant={variant} titleRef={titleRef} title="Verifica tu correo">
+          Ingresa el código de 6 dígitos que enviamos a
+          <span className="mt-1 block font-semibold break-all text-neutral-900">{email}</span>
+        </StepHeader>
+
+        <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col">
+          <OtpField
+            label="Código de verificación"
+            length={OTP_LENGTH}
+            value={code}
+            onChange={(value) => {
+              setCode(value);
+              if (fieldError) setFieldError(undefined);
+            }}
+            onComplete={verify}
+            error={fieldError}
+            disabled={busy}
+            stretch
+            autoFocus
+          />
+          <div className="mt-4">{resendNotice}</div>
+          {formError && (
+            <div className="mt-4">
+              <FormError message={formError} />
+            </div>
+          )}
+          <SubmitButton
+            variant={variant}
+            pending={pending}
+            label="Verificar y continuar"
+            pendingLabel="Verificando…"
+            disabled={busy}
+            className="mt-6"
+          />
+        </form>
+
+        <p className="mt-6 text-center">
+          <button type="button" onClick={onBack} className={`text-[0.9375rem] ${linkClass}`}>
+            Cambiar correo
+          </button>
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div>
       <h2 ref={titleRef} tabIndex={-1} className={titleClass}>
@@ -430,21 +614,7 @@ function CodeStep({
         </Button>
       </form>
 
-      <p aria-live="polite" className="mt-5 text-center text-sm text-neutral-500">
-        {secondsLeft > 0 ? (
-          `¿No recibiste el código? Reenviar en ${formatCountdown(secondsLeft)}`
-        ) : (
-          <>
-            ¿No recibiste el código?{" "}
-            <button type="button" onClick={resend} disabled={busy} className={linkClass}>
-              {resending ? "Reenviando…" : "Reenviar código"}
-            </button>
-          </>
-        )}
-      </p>
-      {notice && secondsLeft > 0 && (
-        <p className="mt-1 text-center text-sm text-secondary-600">{notice}</p>
-      )}
+      <div className="mt-5">{resendNotice}</div>
       <p className="mt-5 text-center">
         <button
           type="button"
@@ -460,11 +630,13 @@ function CodeStep({
 }
 
 function AccountStep({
+  variant,
   titleRef,
   email,
   onRestart,
   onCreated,
 }: {
+  variant: AccessVariant;
   titleRef: TitleRef;
   email: string;
   onRestart: () => void;
@@ -496,23 +668,32 @@ function AccountStep({
     });
   }
 
+  const dialog = variant === "dialog";
+  // En el modal los enlaces se abren en otra pestaña para no perder la búsqueda.
+  const legalLinkProps = dialog ? { target: "_blank", rel: "noopener" } : {};
+
   return (
     <div>
-      <h2 ref={titleRef} tabIndex={-1} className={titleClass}>
-        Crea tu cuenta
-      </h2>
-      <p className={textClass}>
-        Tu correo ya está verificado. Completa tus datos para crear tu cuenta.
-      </p>
-      <p className="mt-5 flex items-center gap-2 rounded-control border border-secondary-100 bg-secondary-50 px-3.5 py-3 text-sm text-secondary-700">
-        <Check aria-hidden="true" className="size-4 shrink-0" />
-        <span>
-          {email} · <span className="font-medium">Correo verificado</span>
-        </span>
-      </p>
+      {dialog ? (
+        <StepHeader variant={variant} titleRef={titleRef} title="Crea tu cuenta">
+          <span className="text-secondary-600">Correo verificado · {email}</span>
+        </StepHeader>
+      ) : (
+        <>
+          <StepHeader variant={variant} titleRef={titleRef} title="Crea tu cuenta">
+            Tu correo ya está verificado. Completa tus datos para crear tu cuenta.
+          </StepHeader>
+          <p className="mt-5 flex items-center gap-2 rounded-control border border-secondary-100 bg-secondary-50 px-3.5 py-3 text-sm text-secondary-700">
+            <Check aria-hidden="true" className="size-4 shrink-0" />
+            <span>
+              {email} · <span className="font-medium">Correo verificado</span>
+            </span>
+          </p>
+        </>
+      )}
 
       <form onSubmit={handleSubmit} noValidate className="mt-5 flex flex-col gap-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className={cn("grid gap-4", !dialog && "sm:grid-cols-2")}>
           <TextField
             label="Nombres"
             name="given-name"
@@ -548,37 +729,47 @@ function AccountStep({
           disabled={pending}
           leading={
             <span className="flex items-center gap-2 text-base text-neutral-500">
-              <PeruFlag />
+              {!dialog && <PeruFlag />}
               +51
             </span>
           }
         />
         <p className="text-sm text-neutral-500">
           Al crear tu cuenta, aceptas los{" "}
-          <Link href={routes.terms} className={linkClass}>
+          <Link href={routes.terms} className={linkClass} {...legalLinkProps}>
             Términos y condiciones
           </Link>{" "}
           y declaras haber leído nuestra{" "}
-          <Link href={routes.privacy} className={linkClass}>
+          <Link href={routes.privacy} className={linkClass} {...legalLinkProps}>
             Política de privacidad
           </Link>
           .
         </p>
         <FormError message={formError} />
         {restart ? (
-          <Button size="lg" shape="control" variant="secondary" onClick={onRestart}>
+          <Button
+            size="lg"
+            shape={dialog ? "pill" : "control"}
+            variant="secondary"
+            onClick={onRestart}
+          >
             Volver a ingresar mi correo
           </Button>
         ) : (
-          <Button type="submit" size="lg" shape="control" disabled={pending} aria-busy={pending}>
-            {pending ? "Creando tu cuenta…" : "Crear cuenta y continuar"}
-            {!pending && <ArrowRight aria-hidden="true" className="size-4" />}
-          </Button>
+          <SubmitButton
+            variant={variant}
+            pending={pending}
+            label="Crear cuenta y continuar"
+            pendingLabel="Creando tu cuenta…"
+            className={dialog ? "mt-2" : undefined}
+          />
         )}
       </form>
-      <p className="mt-5 text-center text-sm text-neutral-500">
-        Podrás iniciar sesión con un código enviado a tu correo, sin contraseña.
-      </p>
+      {!dialog && (
+        <p className="mt-5 text-center text-sm text-neutral-500">
+          Podrás iniciar sesión con un código enviado a tu correo, sin contraseña.
+        </p>
+      )}
     </div>
   );
 }

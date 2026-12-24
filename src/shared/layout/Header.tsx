@@ -6,9 +6,10 @@ import { useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { type ReactNode, useEffect, useRef, useState, useTransition } from "react";
 import { routes } from "@/shared/config/routes";
+import { useLoginDialog } from "@/shared/lib/auth/login-dialog";
 import { revokeSession } from "@/shared/lib/auth/logout";
 import { cn } from "@/shared/lib/utils/cn";
-import { ButtonLink } from "@/shared/ui/Button";
+import { Button, ButtonLink } from "@/shared/ui/Button";
 import { Container } from "./Container";
 import { Logo } from "./Logo";
 import { AccountLinks, Avatar, UserMenu } from "./UserMenu";
@@ -38,6 +39,13 @@ export function Header({ search }: HeaderProps) {
   const { data: session, status } = useSession();
   const [loggingOut, startLogout] = useTransition();
   const user = session?.user;
+  // Con modal de acceso en la página, entrar no saca al paciente de ella (ver LoginDialogProvider).
+  const loginDialog = useLoginDialog();
+
+  function openLogin() {
+    setOpen(false);
+    loginDialog?.open();
+  }
 
   // Si el refresh token murió, la sesión es "zombie": se cierra en vez de seguir fallando.
   useEffect(() => {
@@ -114,9 +122,15 @@ export function Header({ search }: HeaderProps) {
               aria-hidden={status === "loading"}
             >
               {search ? (
-                <Link href={routes.login} className={navLinkStyles}>
-                  Iniciar sesión
-                </Link>
+                loginDialog ? (
+                  <button type="button" onClick={openLogin} className={navLinkStyles}>
+                    Iniciar sesión
+                  </button>
+                ) : (
+                  <Link href={routes.login} className={navLinkStyles}>
+                    Iniciar sesión
+                  </Link>
+                )
               ) : (
                 <>
                   <Link href={routes.register} className={navLinkStyles}>
@@ -175,6 +189,20 @@ export function Header({ search }: HeaderProps) {
                     onLogout={handleLogout}
                     loggingOut={loggingOut}
                   />
+                </div>
+              ) : loginDialog ? (
+                // El mismo modal sirve para entrar o crear cuenta (con el código al correo).
+                <div className="mt-3 flex flex-col gap-2">
+                  <Button variant="secondary" size="lg" onClick={openLogin}>
+                    Iniciar sesión
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={openLogin}
+                    className="rounded-md py-3 text-center text-base font-semibold text-neutral-900"
+                  >
+                    Crear cuenta
+                  </button>
                 </div>
               ) : (
                 <div className="mt-3 flex flex-col gap-2">
