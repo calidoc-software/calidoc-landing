@@ -9,10 +9,11 @@ import { routes } from "@/shared/config/routes";
 import { useLoginDialog } from "@/shared/lib/auth/login-dialog";
 import { revokeSession } from "@/shared/lib/auth/logout";
 import { cn } from "@/shared/lib/utils/cn";
+import { Avatar } from "@/shared/ui/Avatar";
 import { Button, ButtonLink } from "@/shared/ui/Button";
 import { Container } from "./Container";
 import { Logo } from "./Logo";
-import { AccountLinks, Avatar, UserMenu } from "./UserMenu";
+import { AccountLinks, UserMenu } from "./UserMenu";
 
 const navLinks = [
   { href: routes.howItWorks, label: "¿Cómo funciona?" },

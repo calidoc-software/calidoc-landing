@@ -1,12 +1,12 @@
 "use client";
 
 import { CalendarDays, ChevronDown, LogOut, User } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { routes } from "@/shared/config/routes";
 import type { SessionUser } from "@/shared/lib/auth/session";
 import { cn } from "@/shared/lib/utils/cn";
+import { Avatar } from "@/shared/ui/Avatar";
 
 type UserMenuProps = {
   user: SessionUser;
@@ -16,52 +16,6 @@ type UserMenuProps = {
 
 const itemStyles =
   "flex w-full items-center gap-3 rounded-control px-3 py-2.5 text-left text-[0.9375rem] text-neutral-900 transition-colors duration-200 hover:bg-neutral-50 disabled:opacity-60 [&>svg]:text-neutral-500";
-
-const initialsOf = (user: SessionUser) =>
-  `${user.firstName.trim().charAt(0)}${user.lastName.trim().charAt(0)}`.toUpperCase();
-
-/**
- * Foto del usuario o, si no tiene (o no carga), sus iniciales sobre turquesa. Con `online`, un punto
- * verde abajo a la derecha indica la sesión iniciada (decorativo: el estado ya lo dice el aria-label).
- */
-export function Avatar({
-  user,
-  online = false,
-  className,
-}: {
-  user: SessionUser;
-  online?: boolean;
-  className?: string;
-}) {
-  const [failedUrl, setFailedUrl] = useState<string>();
-  const photo = user.profilePhotoUrl;
-  const showPhoto = photo && failedUrl !== photo;
-
-  return (
-    <span className={cn("relative inline-flex size-11 shrink-0", className)}>
-      <span className="flex size-full items-center justify-center overflow-hidden rounded-full bg-tertiary-50 font-semibold text-tertiary-700">
-        {showPhoto ? (
-          <Image
-            src={photo}
-            alt=""
-            width={56}
-            height={56}
-            onError={() => setFailedUrl(photo)}
-            className="size-full object-cover"
-          />
-        ) : (
-          <span aria-hidden="true">{initialsOf(user)}</span>
-        )}
-      </span>
-      {online && (
-        <span
-          aria-hidden="true"
-          className="absolute right-0 bottom-0 size-3 rounded-full bg-secondary-500 ring-2 ring-white"
-        />
-      )}
-    </span>
-  );
-}
 
 /** Enlaces de la cuenta. Abren el portal (traspaso de sesión), por eso no se prefetchean. */
 export function AccountLinks({
