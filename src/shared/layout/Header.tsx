@@ -2,7 +2,7 @@
 
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { type ReactNode, useEffect, useRef, useState, useTransition } from "react";
 import { routes } from "@/shared/config/routes";
@@ -36,6 +36,7 @@ export function Header({ search }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
   const { data: session, status } = useSession();
   const [loggingOut, startLogout] = useTransition();
   const user = session?.user;
@@ -57,7 +58,9 @@ export function Header({ search }: HeaderProps) {
       await revokeSession();
       await signOut({ redirect: false });
       setOpen(false);
-      router.push(routes.home);
+      // La reserva no se puede mostrar sin sesión: desde ahí se va al inicio. En las páginas
+      // públicas (inicio, búsqueda, perfiles) el paciente se queda donde estaba.
+      if (pathname.startsWith(routes.booking)) router.push(routes.home);
       router.refresh();
     });
   }
