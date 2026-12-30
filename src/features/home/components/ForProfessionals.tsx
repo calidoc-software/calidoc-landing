@@ -27,12 +27,12 @@ export function ForProfessionals({ href = routes.register }: { href?: string }) 
               Para profesionales de la salud
             </p>
             <h2 id="professionals-title" className="mt-4 text-3xl text-white sm:text-4xl">
-              Más tiempo para tus pacientes, menos para gestionar{" "}
-              <span className="text-tertiary-300">tu agenda.</span>
+              Tu vocación es cuidar. La nuestra, ayudarte a{" "}
+              <span className="text-tertiary-300">crecer.</span>
             </h2>
             <p className="mt-5 max-w-lg text-lg leading-8 text-primary-100">
-              Recibe nuevas reservas, organiza tus horarios y gestiona tus consultas desde un solo
-              lugar.
+              Llega a más pacientes, organiza tus citas y gestiona tu práctica profesional sin salir
+              de tu consultorio.
             </p>
             <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-base font-medium text-white">
               {benefits.map((benefit) => (
