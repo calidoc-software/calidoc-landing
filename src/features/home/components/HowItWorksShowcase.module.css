@@ -1,0 +1,126 @@
+/*
+ * Coreografía de la escena de "Cómo funciona". Cada escena se muestra con `data-active="true"` y
+ * sus piezas entran escalonadas según `--d`. Sin JS queda activa la última escena, ya armada (las
+ * transiciones no corren en la primera pintura), y con `prefers-reduced-motion` el reset global de
+ * globals.css deja las duraciones en ~0.
+ */
+
+/* Fondo orgánico: mancha turquesa → verde muy tenue. */
+.blob {
+  border-radius: 58% 42% 47% 53% / 45% 55% 45% 55%;
+  background: radial-gradient(
+    circle at 32% 30%,
+    var(--color-tertiary-50) 0%,
+    color-mix(in oklab, var(--color-tertiary-50) 60%, var(--color-secondary-50)) 55%,
+    color-mix(in oklab, var(--color-secondary-50) 70%, transparent) 100%
+  );
+}
+
+.ring {
+  border-radius: 46% 54% 52% 48% / 52% 46% 54% 48%;
+}
+
+.scenes {
+  display: grid;
+}
+
+.scene {
+  grid-area: 1 / 1;
+  transition:
+    opacity 300ms var(--ease-out-soft),
+    transform 400ms var(--ease-out-soft),
+    visibility 0s linear 300ms;
+}
+
+.scene[data-active="false"] {
+  opacity: 0;
+  transform: translateY(-6px);
+  visibility: hidden;
+}
+
+/* La escena que entra espera a que la anterior termine de salir. */
+.scene[data-active="true"] {
+  transition:
+    opacity 450ms var(--ease-out-soft) 200ms,
+    transform 550ms var(--ease-out-soft) 200ms,
+    visibility 0s linear 0s;
+}
+
+/* Piezas: `item` sube, `pop` crece, `fade` solo aparece, `typed` se escribe, `draw` traza el check. */
+.item,
+.pop,
+.fade,
+.typed,
+.draw {
+  transition-property: opacity, transform, clip-path, stroke-dashoffset;
+  transition-duration: 450ms;
+  transition-timing-function: var(--ease-out-soft);
+}
+
+.scene[data-active="true"] :is(.item, .pop, .fade, .typed, .draw) {
+  transition-delay: calc(var(--d, 0ms) + 250ms);
+}
+
+.scene[data-active="false"] .item {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.scene[data-active="false"] .pop {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.scene[data-active="false"] .fade {
+  opacity: 0;
+}
+
+/* Se escribe letra por letra ("Psicología" = 10 letras). */
+.typed {
+  transition-duration: 650ms;
+  transition-timing-function: steps(10, end);
+}
+
+.scene[data-active="false"] .typed {
+  clip-path: inset(0 100% 0 0);
+}
+
+.draw {
+  stroke-dasharray: 1;
+  transition-duration: 500ms;
+}
+
+.scene[data-active="false"] .draw {
+  stroke-dashoffset: 1;
+}
+
+/* Onda que se expande una vez al confirmar la cita. */
+.pulse {
+  opacity: 0;
+}
+
+.scene[data-active="true"] .pulse {
+  animation: pulse 1100ms ease-out calc(var(--d, 0ms) + 250ms) both;
+}
+
+/* Sin JS la escena final ya está armada: la onda no tiene que dispararse al cargar. */
+.stage[data-mode="static"] .pulse {
+  animation: none;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* Repetir el paso activo: sus piezas vuelven al estado inicial sin transición y luego entran. */
+.scene[data-replay],
+.scene[data-replay] :is(.item, .pop, .fade, .typed, .draw) {
+  transition: none;
+}
