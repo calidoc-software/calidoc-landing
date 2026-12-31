@@ -344,6 +344,7 @@ AUTH_SECRET=
 NEXT_PUBLIC_GOOGLE_CLIENT_ID=    # público; si falta, se oculta el acceso con Google
 GOOGLE_CLIENT_SECRET=            # solo servidor: canjea el código por el ID token
 NEXT_PUBLIC_API_BASE_URL=        # calidoc-api
+AUTH_URL= / AUTH_TRUST_HOST=     # solo fuera de Vercel (o con `next start` local): evita "UntrustedHost"
 ```
 
 ---
