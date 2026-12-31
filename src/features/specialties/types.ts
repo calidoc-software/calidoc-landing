@@ -3,6 +3,7 @@ export type Specialty = {
   name: string;
   slug: string;
   shortConcept: string | null;
-  isFeatured: boolean;
+  /** Especialidad popular: su página de búsqueda se pre-genera y se indexa. */
+  isPopular: boolean;
   imageUrl: string | null;
 };
