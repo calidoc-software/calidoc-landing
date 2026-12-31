@@ -30,6 +30,11 @@ type SearchFiltersContextValue = {
    * listado puede usar la página 1 que trae el HTML.
    */
   isPathSearch: boolean;
+  /**
+   * Render del HTML estático (fallback del `<Suspense>`): aún no se leyó la query. Desaparece al
+   * cargar el JS, cuando lo reemplaza `<SearchFiltersProvider>`.
+   */
+  isStatic: boolean;
   filters: SearchFilters;
   specialties: FilterOption[];
   departments: FilterOption[];
@@ -60,11 +65,13 @@ type SearchFiltersProviderProps = {
 function FiltersContext({
   base,
   search,
+  isStatic,
   specialties,
   departments,
   children,
 }: Omit<SearchFiltersProviderProps, "departments"> & {
   search: DoctorSearchQuery;
+  isStatic: boolean;
   departments: FilterOption[];
 }) {
   const router = useRouter();
@@ -88,6 +95,7 @@ function FiltersContext({
       value={{
         search,
         isPathSearch: doctorSearchKey(search) === doctorSearchKey(base),
+        isStatic,
         filters,
         specialties,
         departments,
@@ -138,7 +146,9 @@ export function SearchFiltersProvider({ base, departments, ...props }: SearchFil
     if (canonical) router.replace(canonical);
   }, [canonical, router]);
 
-  return <FiltersContext base={base} search={search} departments={options} {...props} />;
+  return (
+    <FiltersContext base={base} search={search} isStatic={false} departments={options} {...props} />
+  );
 }
 
 /**
@@ -151,6 +161,12 @@ export function StaticSearchFiltersProvider({
   ...props
 }: SearchFiltersProviderProps) {
   return (
-    <FiltersContext base={base} search={base} departments={toOptions(departments)} {...props} />
+    <FiltersContext
+      base={base}
+      search={base}
+      isStatic
+      departments={toOptions(departments)}
+      {...props}
+    />
   );
 }

@@ -5,7 +5,7 @@ import { Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from
 import { useMediaQuery } from "@/shared/hooks/use-media-query";
 import { Button } from "@/shared/ui/Button";
 import { type DoctorSearchOptions, useDoctorSearch } from "../hooks/use-doctor-search";
-import { type DoctorSearchQuery, doctorSearchKey } from "../lib/doctor-search";
+import { type DoctorSearchQuery, doctorSearchKey, SEARCH_QUERY_PARAMS } from "../lib/doctor-search";
 import { mapPinsOf } from "../lib/map-pins";
 import type { DoctorPage } from "../types";
 import { DoctorCard, DoctorCardSkeleton } from "./DoctorCard";
@@ -30,15 +30,36 @@ const MAP_QUERY = "(min-width: 64rem)";
  * Con filtros de query no sirve: el listado se pide desde el navegador.
  */
 export function DoctorResults({ firstPage }: { firstPage?: Promise<DoctorPage> }) {
-  const { search, isPathSearch } = useSearchFilters();
+  const { search, isPathSearch, isStatic } = useSearchFilters();
   const key = doctorSearchKey(search);
   if (!firstPage || !isPathSearch) return <ResultsList key={key} search={search} />;
-  return (
+  const prefetched = (
     <Suspense key={key} fallback={<ResultsList search={search} idle />}>
       <PrefetchedResults search={search} firstPage={firstPage} />
     </Suspense>
   );
+  if (!isStatic) return prefetched;
+
+  // HTML estático: es el mismo para cualquier query. Si la URL trae filtros, esta lista no es la
+  // que se va a ver (el navegador pedirá la filtrada), así que el script muestra skeletons desde el
+  // primer pintado en vez de la lista sin filtrar. Corre antes de pintar porque va antes de la
+  // lista; sin JS no corre y se ve la lista del path. Al cargar React todo esto se reemplaza.
+  return (
+    <div>
+      <script
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: script fijo, sin datos del usuario.
+        dangerouslySetInnerHTML={{ __html: FILTERED_FLAG_SCRIPT }}
+      />
+      <div className="in-data-filtered:hidden">{prefetched}</div>
+      <div className="hidden in-data-filtered:block">
+        <ResultsList search={search} idle />
+      </div>
+    </div>
+  );
 }
+
+// Marca el contenedor (`data-filtered`) si la URL trae algún filtro de query.
+const FILTERED_FLAG_SCRIPT = `(function(){var q=new URLSearchParams(location.search);if(${JSON.stringify(SEARCH_QUERY_PARAMS)}.some(function(k){return q.get(k)}))document.currentScript.parentElement.setAttribute("data-filtered","")})()`;
 
 function PrefetchedResults({
   search,

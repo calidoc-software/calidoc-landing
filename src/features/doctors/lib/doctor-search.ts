@@ -41,6 +41,18 @@ type QueryParams = Pick<URLSearchParams, "get" | "has">;
 /** Departamento por defecto de las tarjetas de especialidad y de las páginas pre-generadas. */
 export const DEFAULT_DEPARTMENT_SLUG = "lima";
 
+/**
+ * Parámetros de query que pueden cambiar la búsqueda del path. `especialidad` solo llega del
+ * formulario del hero cuando se envía sin JS (`/especialistas?especialidad=…`).
+ */
+export const SEARCH_QUERY_PARAMS = [
+  "especialidad",
+  "departamento",
+  "modalidad",
+  "disponibilidad",
+  "genero",
+] as const;
+
 const read = (params: QueryParams, name: string) => params.get(name)?.trim() || undefined;
 
 function parseModality(value: string | undefined): Modality {
