@@ -170,11 +170,14 @@ Flujo permitido: `app → features → shared`. Nunca al revés.
 - **JSON-LD (schema.org `Physician`, `MedicalOrganization`, `MedicalSpecialty`)** en cada perfil de doctor y página de especialidad — alto impacto en rich snippets para salud/teleconsulta
 - Imágenes con `next/image` + `opengraph-image.tsx` por ruta para compartidos en redes
 
-### Modelo de rutas SEO (decisión previa, sigue vigente)
+### Modelo de rutas SEO de la búsqueda (vigente)
 
-- `/{especialidad}` → página pilar informacional
-- `/{especialidad}/{ciudad}` → página de listado transaccional (con filtros avanzados: precio, género, idioma, disponibilidad)
-- El buscador del hero envía siempre a la página de listado transaccional, no a la pilar
+- `/especialistas/{especialidad}/{departamento}` (`app/(search)/especialistas/[[...filtros]]`): el path lleva los slugs de especialidad y departamento; la query, el resto de filtros (`?modalidad=`, `?genero=`, `?disponibilidad=`). Sin especialidad, el departamento va en la query (`/especialistas?departamento=lima`). Virtual + departamento se corrige en el cliente a la URL sin departamento.
+- La página es estática (ISR, 1 h) y **solo lee el path**: título, descripción, canonical (sin query) e indexación salen de ahí, en `features/doctors/lib/search-seo.ts`.
+- **Populares** (`isPopular` de la API): la raíz y cada especialidad popular, sola y en Lima. Es una sola lista (`popularSearchSegments`) para el pre-render del build, el `index` y el `sitemap.ts`. El resto se genera en su primera visita y va con `noindex, follow`.
+- Caché por tags (`shared/config/cache-tags.ts`) y refresco al instante con el webhook `POST /api/revalidate` (Bearer `REVALIDATE_SECRET`).
+- La URL del sitio es fija (`NEXT_PUBLIC_SITE_URL`, `metadataBase` en el layout raíz); helpers en `shared/lib/seo` (`pageMetadata`, `<JsonLd>`, `breadcrumbList`, `absoluteUrl`).
+- El buscador del hero envía siempre a esta búsqueda.
 
 ---
 

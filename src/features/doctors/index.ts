@@ -15,4 +15,12 @@ export {
   resolveSearchPath,
 } from "./lib/doctor-search";
 export { formatPrice } from "./lib/format";
+export {
+  isIndexableSearch,
+  popularSearchSegments,
+  searchCanonicalPath,
+  searchSeoDescription,
+  searchSeoTitle,
+  searchStructuredData,
+} from "./lib/search-seo";
 export type { Department, DoctorListItem, DoctorPage, Money } from "./types";

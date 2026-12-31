@@ -3,18 +3,23 @@ import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
 import { LoginDialogProvider } from "@/features/auth";
 import {
-  DEFAULT_DEPARTMENT_SLUG,
   DoctorResults,
-  doctorSearchTitle,
+  isIndexableSearch,
+  popularSearchSegments,
   resolveSearchPath,
   SearchFiltersProvider,
   SearchSummary,
   StaticSearchFiltersProvider,
+  searchCanonicalPath,
+  searchSeoDescription,
+  searchSeoTitle,
+  searchStructuredData,
 } from "@/features/doctors";
 import { getDepartments, getFirstDoctorsPage } from "@/features/doctors/server";
 import { getPublicSpecialties } from "@/features/specialties/server";
 import { Container } from "@/shared/layout/Container";
 import { Header } from "@/shared/layout/Header";
+import { JsonLd, pageMetadata } from "@/shared/lib/seo";
 
 /*
  * Búsqueda estática (ISR). Solo el path define la página (especialidad y departamento): no se lee
@@ -25,6 +30,8 @@ import { Header } from "@/shared/layout/Header";
  *   `doctors`).
  * - Los filtros de query (modalidad, género, disponibilidad), los resúmenes y el scroll infinito
  *   van por el navegador.
+ * - SEO: título, canonical e indexación salen del path; solo las populares se indexan y van al
+ *   sitemap (`popularSearchSegments`).
  * - Si calidoc-api falla, el error se propaga a propósito: Next no guarda la página rota y, al
  *   revalidar, sigue sirviendo la última versión buena (y reintenta en la siguiente visita). Sin una
  *   versión previa se muestra `error.tsx`, y un build con la API caída falla.
@@ -49,25 +56,20 @@ async function loadSearch(params: Props["params"]) {
 }
 
 export async function generateStaticParams() {
-  const specialties = await getPublicSpecialties();
-  return [
-    // La raíz (`/especialistas`) va con un arreglo vacío: un objeto sin la clave `filtros` hace que
-    // Next descarte todas las rutas de la lista, sin avisar.
-    { filtros: [] },
-    ...specialties
-      .filter((specialty) => specialty.isPopular)
-      .flatMap(({ slug }) => [{ filtros: [slug] }, { filtros: [slug, DEFAULT_DEPARTMENT_SLUG] }]),
-  ];
+  // La misma lista que se indexa y va al sitemap. La raíz va como `[]`: una entrada sin la clave
+  // `filtros` hace que Next descarte todas las rutas, sin avisar.
+  return popularSearchSegments(await getPublicSpecialties()).map((filtros) => ({ filtros }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { base } = await loadSearch(params);
-  return {
-    title: `${doctorSearchTitle(base)} — Calidoc`,
-    description: "Encuentra especialistas y agenda tu cita en Calidoc.",
-    // El SEO de estas páginas (títulos, canonical, indexación de las populares) llega en el paso 3.
-    robots: { index: false, follow: true },
-  };
+  const { base, specialties } = await loadSearch(params);
+  return pageMetadata({
+    title: searchSeoTitle(base),
+    description: searchSeoDescription(base),
+    // Sin query: los filtros (`?modalidad=…`) apuntan a su ruta y no compiten entre sí en Google.
+    path: searchCanonicalPath(base),
+    index: isIndexableSearch(base, specialties),
+  });
 }
 
 export default async function SpecialistsSearchPage({ params }: Props) {
@@ -95,14 +97,17 @@ export default async function SpecialistsSearchPage({ params }: Props) {
   );
 
   return (
-    // El HTML estático lleva el fallback (búsqueda del path, con la página 1). En el navegador se
-    // reemplaza por la versión que lee la query; sin filtros de query se ve exactamente igual.
-    <Suspense
-      fallback={
-        <StaticSearchFiltersProvider {...providerProps}>{content}</StaticSearchFiltersProvider>
-      }
-    >
-      <SearchFiltersProvider {...providerProps}>{content}</SearchFiltersProvider>
-    </Suspense>
+    <>
+      <JsonLd nodes={searchStructuredData(base)} />
+      {/* El HTML estático lleva el fallback (búsqueda del path, con la página 1). En el navegador se
+      reemplaza por la versión que lee la query; sin filtros de query se ve exactamente igual. */}
+      <Suspense
+        fallback={
+          <StaticSearchFiltersProvider {...providerProps}>{content}</StaticSearchFiltersProvider>
+        }
+      >
+        <SearchFiltersProvider {...providerProps}>{content}</SearchFiltersProvider>
+      </Suspense>
+    </>
   );
 }
