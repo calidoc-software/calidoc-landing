@@ -1,0 +1,16 @@
+/**
+ * Tags de la caché de datos de Next: única lista de los que existen. Cada fetcher público etiqueta su
+ * respuesta con uno (`publicCache([cacheTags.specialties])`) y calidoc-api los envía al webhook
+ * `POST /api/revalidate` para regenerar las páginas que usan esos datos. Un tag nuevo se agrega aquí
+ * y se avisa a calidoc-api cuándo debe enviarlo.
+ */
+export const cacheTags = {
+  /** `GET /Specialties/public`. Enviar al crear, editar o desactivar una especialidad. */
+  specialties: "specialties",
+  /** `GET /ubigeo/departments`. Enviar si cambia el catálogo de departamentos. */
+  departments: "ubigeo-departments",
+} as const;
+
+export type CacheTag = (typeof cacheTags)[keyof typeof cacheTags];
+
+export const cacheTagValues = Object.values(cacheTags) as [CacheTag, ...CacheTag[]];
