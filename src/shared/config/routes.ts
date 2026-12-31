@@ -1,9 +1,10 @@
 export const routes = {
   home: "/",
-  specialties: "/especialidades",
-  doctors: "/doctores",
+  /** Búsqueda: `/especialistas/{especialidad}/{departamento}?modalidad=…` (ver `doctorSearchHref`). */
+  specialists: "/especialistas",
   about: "/nosotros",
   howItWorks: "/#como-funciona",
+  specialtiesSection: "/#especialidades",
   forDoctors: "/#profesionales",
   login: "/login",
   register: "/registro",

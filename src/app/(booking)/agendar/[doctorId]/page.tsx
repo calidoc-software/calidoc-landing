@@ -47,7 +47,7 @@ export default async function AgendarPage({
   const locationId = first(query.sede);
   const slotIso = first(query.horario);
   const appointmentId = first(query.cita);
-  const backHref = safeRedirectPath(query.volver, routes.doctors);
+  const backHref = safeRedirectPath(query.volver, routes.specialists);
   if (!locationId || !slotIso) notFound();
 
   const [doctor, location, session] = await Promise.all([
@@ -76,7 +76,7 @@ export default async function AgendarPage({
   }
   const appointment = appointmentResult?.ok ? appointmentResult.data : undefined;
   const expired = appointment === null || appointment?.awaitingPayment === false;
-  const slotsHref = appointmentId ? routes.doctors : backHref;
+  const slotsHref = appointmentId ? routes.specialists : backHref;
 
   return (
     <div className="flex min-h-full flex-1 flex-col bg-neutral-50">
@@ -103,7 +103,7 @@ export default async function AgendarPage({
                     <Unavailable
                       title="Tu reserva venció"
                       text="El plazo para pagar terminó y el horario se liberó. Elige un horario para reservar de nuevo."
-                      href={routes.doctors}
+                      href={routes.specialists}
                     />
                   ) : user ? (
                     <PatientDetailsForm

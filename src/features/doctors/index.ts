@@ -5,6 +5,7 @@ export { SearchFiltersProvider } from "./components/SearchFiltersProvider";
 export { SearchSummary } from "./components/SearchSummary";
 export {
   type DoctorSearchQuery,
+  doctorSearchHref,
   doctorSearchKey,
   doctorSearchTitle,
   type Modality,

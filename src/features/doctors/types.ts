@@ -1,8 +1,10 @@
 /** Departamento del Perú; en el buscador se presenta como "ciudad". */
 export type Department = {
-  /** Código INEI de 2 dígitos ("15" = Lima). Es el valor de `?ciudad=`. */
+  /** Código INEI de 2 dígitos ("15" = Lima): el filtro `DepartmentCode` de la API. */
   code: string;
   name: string;
+  /** Segmento de la URL de búsqueda: `/especialistas/cardiologia/lima`. */
+  slug: string;
 };
 
 export type Money = { amount: number; currency: string };

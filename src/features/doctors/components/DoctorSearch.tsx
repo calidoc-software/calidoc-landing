@@ -1,17 +1,19 @@
 "use client";
 
 import { LayoutGrid, MapPin, Search, Video } from "lucide-react";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { type FormEvent, useState } from "react";
 import { routes } from "@/shared/config/routes";
 import { cn } from "@/shared/lib/utils/cn";
 import { Button } from "@/shared/ui/Button";
+import { doctorSearchHref } from "../lib/doctor-search";
 import { SearchCombobox, type SearchOption } from "./SearchCombobox";
 
 export type { SearchOption };
 
 type DoctorSearchProps = {
   specialties: SearchOption[];
-  /** Departamentos del Perú (`getDepartments`): la ciudad del buscador. */
+  /** Departamentos del Perú (`getDepartments`) por slug: la ciudad del buscador. */
   cities: SearchOption[];
 };
 
@@ -25,12 +27,30 @@ type Modality = (typeof modalities)[number]["value"];
 export function DoctorSearch({ specialties, cities }: DoctorSearchProps) {
   const [modality, setModality] = useState<Modality>("virtual");
   const inPerson = modality === "presencial";
+  const router = useRouter();
+
+  // Arma la URL de resultados con lo elegido: especialidad y ciudad en el path, modalidad en query.
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const value = (name: string) => String(data.get(name) ?? "");
+    router.push(
+      doctorSearchHref({
+        specialty: value("especialidad"),
+        modality,
+        // El campo de ciudad está deshabilitado en virtual: no llega en el FormData.
+        department: value("departamento"),
+      }),
+    );
+  }
 
   return (
     <search>
       <form
-        action={routes.doctors}
+        // Sin JS el formulario envía la query y el servidor redirige a la URL con path.
+        action={routes.specialists}
         method="get"
+        onSubmit={handleSubmit}
         aria-label="Buscar"
         className="relative flex flex-col drop-shadow-[0_12px_28px_rgb(2_25_44/0.10)]"
       >
@@ -93,7 +113,7 @@ export function DoctorSearch({ specialties, cities }: DoctorSearchProps) {
           <div className={cn("min-h-0", inPerson ? "overflow-visible" : "overflow-hidden")}>
             <div className="rounded-b-[1.25rem] border border-t-0 border-neutral-200 bg-white px-5 py-4 [--search-list-gap:1.9375rem]">
               <SearchCombobox
-                name="ciudad"
+                name="departamento"
                 label="Ciudad"
                 placeholder="Busca tu ciudad"
                 emptyText="No encontramos esa ciudad."

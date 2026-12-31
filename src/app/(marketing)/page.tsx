@@ -29,7 +29,7 @@ export default async function Home() {
         search={
           <DoctorSearch
             specialties={specialties.map(({ slug, name }) => ({ value: slug, label: name }))}
-            cities={departments.map(({ code, name }) => ({ value: code, label: name }))}
+            cities={departments.map(({ slug, name }) => ({ value: slug, label: name }))}
           />
         }
       />

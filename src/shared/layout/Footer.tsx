@@ -13,8 +13,8 @@ const columns: { title: string; links: FooterLink[] }[] = [
   {
     title: "Para pacientes",
     links: [
-      { label: "Buscar especialistas", href: routes.doctors },
-      { label: "Especialidades", href: routes.specialties },
+      { label: "Buscar especialistas", href: routes.specialists },
+      { label: "Especialidades", href: routes.specialtiesSection },
       { label: "¿Cómo funciona?", href: routes.howItWorks },
       { label: "Mis citas", href: routes.myAppointments },
     ],

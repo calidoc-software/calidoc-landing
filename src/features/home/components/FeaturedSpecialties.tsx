@@ -1,16 +1,20 @@
 import { ArrowRight, Stethoscope } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { doctorSearchHref } from "@/features/doctors";
 import { routes } from "@/shared/config/routes";
 import { Container } from "@/shared/layout/Container";
 import { Reveal } from "@/shared/ui/Reveal";
 import type { FeaturedSpecialty } from "../featured-specialties";
 
+/** Las tarjetas abren la búsqueda en Lima; el paciente cambia el departamento desde los filtros. */
+const DEFAULT_DEPARTMENT = "lima";
+
 function SpecialtyCard({ specialty }: { specialty: FeaturedSpecialty }) {
   const { slug, name, description, imageUrl } = specialty;
   return (
     <Link
-      href={`${routes.doctors}?especialidad=${encodeURIComponent(slug)}`}
+      href={doctorSearchHref({ specialty: slug, department: DEFAULT_DEPARTMENT })}
       className="group/card flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-card transition-shadow duration-300 hover:shadow-raised"
     >
       <div className="relative aspect-4/3 overflow-hidden bg-linear-to-br from-tertiary-50 to-tertiary-100">
@@ -41,7 +45,7 @@ function SpecialtyCard({ specialty }: { specialty: FeaturedSpecialty }) {
 function AllSpecialtiesCard() {
   return (
     <Link
-      href={routes.specialties}
+      href={routes.specialists}
       className="group/card flex h-full min-h-56 flex-col justify-between rounded-2xl border border-primary-100 bg-primary-50 p-6 transition-colors duration-300 hover:bg-primary-100"
     >
       <div>
@@ -59,7 +63,11 @@ function AllSpecialtiesCard() {
 
 export function FeaturedSpecialties({ specialties }: { specialties: FeaturedSpecialty[] }) {
   return (
-    <section aria-labelledby="specialties-title" className="bg-neutral-50 py-20 lg:py-28">
+    <section
+      id="especialidades"
+      aria-labelledby="specialties-title"
+      className="scroll-mt-24 bg-neutral-50 py-20 lg:py-28"
+    >
       <Container>
         <Reveal className="mx-auto max-w-2xl text-center">
           <h2 id="specialties-title" className="text-3xl sm:text-4xl">

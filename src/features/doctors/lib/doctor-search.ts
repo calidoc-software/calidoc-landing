@@ -35,42 +35,77 @@ export type DoctorSearchQuery = {
 };
 
 type SearchParams = Record<string, string | string[] | undefined>;
+type SearchSpecialty = { id: number; slug: string; name: string };
 
 const first = (value: string | string[] | undefined) =>
   (Array.isArray(value) ? value[0] : value)?.trim() || undefined;
 
 function parseModality(value: string | undefined): Modality {
-  // Sin modalidad se asume virtual, como envía el buscador del hero por defecto.
-  return value === "presencial" || value === "todas" ? value : "virtual";
+  // Sin modalidad (o con una desconocida) se muestran todas.
+  return value === "presencial" || value === "virtual" ? value : "todas";
 }
 
+/** Resultado de leer una URL de búsqueda: la búsqueda, la URL canónica a la que ir, o 404. */
+export type ParsedDoctorSearch =
+  | { kind: "search"; search: DoctorSearchQuery }
+  | { kind: "redirect"; href: string }
+  | { kind: "not-found" };
+
 /**
- * Lee `?especialidad=<slug>&modalidad=todas|presencial|virtual&ciudad=<código de departamento>
- * &disponibilidad=<opción>&genero=femenino|masculino`.
- * Lo que no se reconoce se ignora: una especialidad o ciudad desconocida equivale a no filtrar.
+ * Lee `/especialistas/{especialidad}/{departamento}?modalidad=presencial|virtual
+ * &disponibilidad=<opción>&genero=femenino|masculino`. Los dos segmentos son slugs y opcionales;
+ * sin especialidad, el departamento va como `?departamento=`.
+ *
+ * - Un segmento desconocido (o más de dos) es 404: esas URLs no existen.
+ * - Un filtro de query desconocido se ignora.
+ * - Si la especialidad o el departamento no están donde corresponde, se redirige a la URL canónica:
+ *   el formulario del hero sin JS (`?especialidad=…&departamento=…`) o un departamento en virtual,
+ *   donde no aplica.
  */
 export function parseDoctorSearch(
+  segments: string[],
   params: SearchParams,
-  specialties: { id: number; slug: string; name: string }[],
+  specialties: SearchSpecialty[],
   departments: Department[],
-): DoctorSearchQuery {
-  const slug = first(params.especialidad);
-  const specialty = slug ? specialties.find((item) => item.slug === slug) : undefined;
-  const modality = parseModality(first(params.modalidad));
-  const cityValue = modality === "virtual" ? undefined : first(params.ciudad);
-  const city = cityValue ? departments.find((item) => item.code === cityValue) : undefined;
-  const gender = first(params.genero);
+): ParsedDoctorSearch {
+  if (segments.length > 2) return { kind: "not-found" };
+  const [specialtySegment, departmentSegment] = segments;
 
-  return {
+  const specialtySlug = specialtySegment ?? first(params.especialidad);
+  const specialty = specialtySlug
+    ? specialties.find((item) => item.slug === specialtySlug)
+    : undefined;
+  if (specialtySegment && !specialty) return { kind: "not-found" };
+
+  const departmentSlug = departmentSegment ?? first(params.departamento);
+  const department = departmentSlug
+    ? departments.find((item) => item.slug === departmentSlug)
+    : undefined;
+  if (departmentSegment && !department) return { kind: "not-found" };
+
+  const modality = parseModality(first(params.modalidad));
+  const gender = first(params.genero);
+  const search: DoctorSearchQuery = {
     specialty: specialty && { id: specialty.id, slug: specialty.slug, name: specialty.name },
     modality,
-    city,
+    city: modality === "virtual" ? undefined : department,
     availability: parseAvailability(first(params.disponibilidad)),
     gender: gender && gender in GENDERS ? (gender as Gender) : undefined,
   };
+
+  // Solo se compara dónde van la especialidad y el departamento: el orden u otros parámetros de la
+  // query (utm, etc.) no provocan redirección.
+  const canonical = new URL(doctorSearchHref(filtersOf(search)), "http://localhost");
+  const misplaced =
+    [routes.specialists, ...segments].join("/") !== canonical.pathname ||
+    first(params.especialidad) !== undefined ||
+    (first(params.departamento) ?? null) !== canonical.searchParams.get("departamento");
+  return misplaced
+    ? { kind: "redirect", href: `${canonical.pathname}${canonical.search}` }
+    : { kind: "search", search };
 }
 
-/** Filtros editables (barra y modal): valores de la URL; `""` = sin filtro. */
+/** Filtros editables (barra y modal): slugs y valores de la URL; `""` = sin filtro. */
 export type SearchFilters = {
   specialty: string;
   modality: Modality;
@@ -79,28 +114,50 @@ export type SearchFilters = {
   gender: Gender | "";
 };
 
+const NO_FILTERS: SearchFilters = {
+  specialty: "",
+  modality: "todas",
+  department: "",
+  availability: DEFAULT_AVAILABILITY,
+  gender: "",
+};
+
 export function filtersOf(search: DoctorSearchQuery): SearchFilters {
   return {
     specialty: search.specialty?.slug ?? "",
     modality: search.modality,
-    department: search.city?.code ?? "",
+    department: search.city?.slug ?? "",
     availability: search.availability,
     gender: search.gender ?? "",
   };
 }
 
-/** URL de resultados para unos filtros. Omite lo que no filtra para que el link quede corto. */
-export function doctorSearchHref(filters: SearchFilters): string {
+/**
+ * URL de resultados: especialidad y departamento en el path (`/especialistas/cardiologia/lima`) y el
+ * resto como query. Omite lo que no filtra para que el link quede corto; lo que no se indica queda
+ * sin filtrar (`doctorSearchHref({ specialty: "cardiologia" })` → `/especialistas/cardiologia`).
+ */
+export function doctorSearchHref(partial: Partial<SearchFilters>): string {
+  const filters = { ...NO_FILTERS, ...partial };
+  const department = filters.modality === "virtual" ? "" : filters.department;
+  const path: string[] = [routes.specialists];
   const params = new URLSearchParams();
-  if (filters.specialty) params.set("especialidad", filters.specialty);
-  params.set("modalidad", filters.modality);
-  if (filters.department && filters.modality !== "virtual")
-    params.set("ciudad", filters.department);
+
+  if (filters.specialty) {
+    path.push(encodeURIComponent(filters.specialty));
+    if (department) path.push(encodeURIComponent(department));
+  } else if (department) {
+    // Sin especialidad va como query: el primer segmento del path siempre es la especialidad.
+    params.set("departamento", department);
+  }
+  if (filters.modality !== "todas") params.set("modalidad", filters.modality);
   if (filters.availability !== DEFAULT_AVAILABILITY) {
     params.set("disponibilidad", filters.availability);
   }
   if (filters.gender) params.set("genero", filters.gender);
-  return `${routes.doctors}?${params}`;
+
+  const query = params.toString();
+  return query ? `${path.join("/")}?${query}` : path.join("/");
 }
 
 /** Clave estable de la búsqueda: cuando cambia, el listado se reinicia desde la página 1. */

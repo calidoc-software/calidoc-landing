@@ -93,7 +93,7 @@ export default async function PagoPage({
                       un nuevo horario.
                     </p>
                     <div className="mt-6 flex flex-wrap gap-3">
-                      <ButtonLink href={routes.doctors} size="lg" shape="control">
+                      <ButtonLink href={routes.specialists} size="lg" shape="control">
                         Elegir otro horario
                       </ButtonLink>
                       {/* <a>: /mis-citas pide un código de traspaso al portal en cada visita. */}
