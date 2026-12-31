@@ -15,8 +15,10 @@ import { serverEnv } from "@/shared/lib/env.server";
  * Solo acepta los tags de `shared/config/cache-tags.ts`: uno desconocido es un 400, para que
  * calidoc-api detecte de inmediato un tag mal escrito en vez de revalidar nada en silencio.
  *
- * Con `{ expire: 0 }` el dato expira de inmediato: la siguiente visita ya regenera la página con la
- * API, sin servir la versión anterior. La regeneración la dispara esa visita, no esta llamada.
+ * Con el perfil `"max"` (stale-while-revalidate) el dato queda marcado como desactualizado: la
+ * siguiente visita recibe todavía la versión anterior y dispara la regeneración en segundo plano; la
+ * visita posterior ya ve la nueva. Si calidoc-api falla al regenerar, se sigue sirviendo la versión
+ * buena en vez de un error (`{ expire: 0 }` la descartaba y dejaba la página en 500).
  */
 const bodySchema = z.object({
   tags: z.array(z.enum(cacheTagValues)).min(1).max(20),
@@ -52,6 +54,6 @@ export async function POST(request: Request) {
   }
 
   const tags = [...new Set(body.data.tags)];
-  for (const tag of tags) revalidateTag(tag, { expire: 0 });
+  for (const tag of tags) revalidateTag(tag, "max");
   return Response.json({ revalidated: true, tags, now: Date.now() });
 }
