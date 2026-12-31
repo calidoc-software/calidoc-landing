@@ -1,18 +1,35 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { createContext, type ReactNode, use, useState, useTransition } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
+  createContext,
+  type ReactNode,
+  use,
+  useEffect,
+  useMemo,
+  useState,
+  useTransition,
+} from "react";
+import {
+  applySearchQuery,
+  canonicalSearchHref,
   type DoctorSearchQuery,
   doctorSearchHref,
+  doctorSearchKey,
   filtersOf,
   type SearchFilters,
 } from "../lib/doctor-search";
+import type { Department } from "../types";
 import type { FilterOption } from "./FilterSelect";
 import { SearchFiltersDialog } from "./SearchFiltersDialog";
 
 type SearchFiltersContextValue = {
   search: DoctorSearchQuery;
+  /**
+   * La búsqueda es la del path, sin filtros de query: es la que renderizó el servidor, así que el
+   * listado puede usar la página 1 que trae el HTML.
+   */
+  isPathSearch: boolean;
   filters: SearchFilters;
   specialties: FilterOption[];
   departments: FilterOption[];
@@ -20,7 +37,7 @@ type SearchFiltersContextValue = {
   openFilters: () => void;
   /** Navega a los resultados con esos filtros: la URL es la fuente de verdad de la búsqueda. */
   applyFilters: (filters: SearchFilters) => void;
-  /** Mientras llega la nueva búsqueda del servidor. */
+  /** Mientras llega la nueva búsqueda. */
   pending: boolean;
 };
 
@@ -33,18 +50,23 @@ export function useSearchFilters() {
 }
 
 type SearchFiltersProviderProps = {
-  search: DoctorSearchQuery;
+  /** Búsqueda del path (`resolveSearchPath`), resuelta en el servidor. */
+  base: DoctorSearchQuery;
   specialties: FilterOption[];
-  departments: FilterOption[];
+  departments: Department[];
   children: ReactNode;
 };
 
-export function SearchFiltersProvider({
+function FiltersContext({
+  base,
   search,
   specialties,
   departments,
   children,
-}: SearchFiltersProviderProps) {
+}: Omit<SearchFiltersProviderProps, "departments"> & {
+  search: DoctorSearchQuery;
+  departments: FilterOption[];
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -63,7 +85,16 @@ export function SearchFiltersProvider({
 
   return (
     <SearchFiltersContext
-      value={{ search, filters, specialties, departments, openFilters, applyFilters, pending }}
+      value={{
+        search,
+        isPathSearch: doctorSearchKey(search) === doctorSearchKey(base),
+        filters,
+        specialties,
+        departments,
+        openFilters,
+        applyFilters,
+        pending,
+      }}
     >
       {children}
       <SearchFiltersDialog
@@ -79,5 +110,47 @@ export function SearchFiltersProvider({
         }}
       />
     </SearchFiltersContext>
+  );
+}
+
+const toOptions = (departments: Department[]): FilterOption[] =>
+  departments.map(({ slug, name }) => ({ value: slug, label: name }));
+
+/**
+ * Búsqueda completa: la del path más los filtros de la query, que se leen en el navegador. Si la URL
+ * no es la canónica (p. ej. el hero envió el formulario antes de cargar el JS), la reemplaza.
+ *
+ * Lee `useSearchParams()`: en una página estática eso se renderiza solo en el navegador, así que va
+ * dentro de un `<Suspense>` cuyo fallback es `<StaticSearchFiltersProvider>` con el mismo contenido.
+ */
+export function SearchFiltersProvider({ base, departments, ...props }: SearchFiltersProviderProps) {
+  const params = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+  const search = useMemo(
+    () => applySearchQuery(base, params, departments),
+    [base, params, departments],
+  );
+  const options = useMemo(() => toOptions(departments), [departments]);
+  const canonical = canonicalSearchHref(pathname, params);
+
+  useEffect(() => {
+    if (canonical) router.replace(canonical);
+  }, [canonical, router]);
+
+  return <FiltersContext base={base} search={search} departments={options} {...props} />;
+}
+
+/**
+ * Búsqueda solo con el path (filtros de query por defecto): es la que queda en el HTML estático,
+ * con la página 1 de doctores, mientras el navegador no lea la query.
+ */
+export function StaticSearchFiltersProvider({
+  base,
+  departments,
+  ...props
+}: SearchFiltersProviderProps) {
+  return (
+    <FiltersContext base={base} search={base} departments={toOptions(departments)} {...props} />
   );
 }

@@ -1,20 +1,18 @@
 import { ArrowRight, Stethoscope } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { doctorSearchHref } from "@/features/doctors";
+import { DEFAULT_DEPARTMENT_SLUG, doctorSearchHref } from "@/features/doctors";
 import { routes } from "@/shared/config/routes";
 import { Container } from "@/shared/layout/Container";
 import { Reveal } from "@/shared/ui/Reveal";
 import type { FeaturedSpecialty } from "../featured-specialties";
 
-/** Las tarjetas abren la búsqueda en Lima; el paciente cambia el departamento desde los filtros. */
-const DEFAULT_DEPARTMENT = "lima";
-
+// Las tarjetas abren la búsqueda en Lima; el paciente cambia el departamento desde los filtros.
 function SpecialtyCard({ specialty }: { specialty: FeaturedSpecialty }) {
   const { slug, name, description, imageUrl } = specialty;
   return (
     <Link
-      href={doctorSearchHref({ specialty: slug, department: DEFAULT_DEPARTMENT })}
+      href={doctorSearchHref({ specialty: slug, department: DEFAULT_DEPARTMENT_SLUG })}
       className="group/card flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-card transition-shadow duration-300 hover:shadow-raised"
     >
       <div className="relative aspect-4/3 overflow-hidden bg-linear-to-br from-tertiary-50 to-tertiary-100">

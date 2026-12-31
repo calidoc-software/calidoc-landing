@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getDoctorSummaries, searchDoctors } from "../api/public-doctors";
 import type { DoctorSearchQuery } from "../lib/doctor-search";
-import type { DoctorListItem, DoctorSummary } from "../types";
+import type { DoctorListItem, DoctorPage, DoctorSummary } from "../types";
 
 /**
  * Resumen de una card: `undefined` = cargando, `null` = la API no lo devolvió, `"error"` = falló la
@@ -20,7 +20,7 @@ type State = {
   summaries: Record<string, Exclude<SummaryState, undefined>>;
 };
 
-const INITIAL_STATE: State = {
+const EMPTY_STATE: State = {
   doctors: [],
   totalCount: null,
   nextPage: 1,
@@ -28,22 +28,47 @@ const INITIAL_STATE: State = {
   summaries: {},
 };
 
+/** Estado inicial con la página 1 que ya trae el HTML: el scroll sigue desde la 2. */
+function stateFrom(page: DoctorPage): State {
+  return {
+    doctors: page.doctors,
+    totalCount: page.totalCount,
+    nextPage: page.hasNext ? 2 : null,
+    status: "ready",
+    summaries: {},
+  };
+}
+
+export type DoctorSearchOptions = {
+  /** Página 1 renderizada en el servidor; sin ella, se pide desde el navegador. */
+  initialPage?: DoctorPage;
+  /** Solo muestra la carga, sin pedir nada (mientras llega la página 1 del servidor). */
+  idle?: boolean;
+};
+
 /**
  * Listado con scroll infinito: cada página (`/Doctors/public`) dispara de inmediato los resúmenes de
- * sus doctores en una sola llamada. El componente que lo usa se monta con `key` de la búsqueda, así
- * que un cambio de filtros empieza de cero (y descarta lo que estuviera en curso).
+ * sus doctores en una sola llamada. Puede arrancar con la página 1 que ya renderizó el servidor
+ * (`initialPage`). El componente que lo usa se monta con `key` de la búsqueda, así que un cambio de
+ * filtros empieza de cero (y descarta lo que estuviera en curso).
  *
  * Las peticiones no se cancelan con `AbortController`: en desarrollo, StrictMode monta, desmonta y
  * vuelve a montar, y cancelar la primera petición la repetía y dejaba en el servidor una
  * `OperationCanceledException` por cada carga. Se piden una sola vez y, si el componente ya no está
  * montado cuando llega la respuesta, se ignora.
  */
-export function useDoctorSearch(search: DoctorSearchQuery) {
-  const [state, setState] = useState<State>(INITIAL_STATE);
+export function useDoctorSearch(
+  search: DoctorSearchQuery,
+  { initialPage, idle = false }: DoctorSearchOptions = {},
+) {
+  const [state, setState] = useState<State>(() =>
+    initialPage ? stateFrom(initialPage) : EMPTY_STATE,
+  );
+  const initialPageRef = useRef(initialPage);
   const searchRef = useRef(search);
   const mountedRef = useRef(false);
   const startedRef = useRef(false);
-  const loadingRef = useRef(true);
+  const loadingRef = useRef(!initialPage);
 
   const loadSummaries = useCallback((ids: string[]) => {
     getDoctorSummaries(searchRef.current, ids)
@@ -101,14 +126,19 @@ export function useDoctorSearch(search: DoctorSearchQuery) {
 
   useEffect(() => {
     mountedRef.current = true;
-    if (!startedRef.current) {
+    if (!startedRef.current && !idle) {
       startedRef.current = true;
-      fetchPage(1);
+      // Con la página 1 del servidor solo faltan sus resúmenes (precios y horarios, siempre en vivo).
+      const prefetched = initialPageRef.current;
+      if (!prefetched) fetchPage(1);
+      else if (prefetched.doctors.length) {
+        loadSummaries(prefetched.doctors.map((doctor) => doctor.id));
+      }
     }
     return () => {
       mountedRef.current = false;
     };
-  }, [fetchPage]);
+  }, [fetchPage, loadSummaries, idle]);
 
   const loadMore = useCallback(() => {
     if (loadingRef.current || state.nextPage === null || state.status !== "ready") return;

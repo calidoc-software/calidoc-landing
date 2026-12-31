@@ -1,12 +1,13 @@
 "use client";
 
 import { SearchX } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMediaQuery } from "@/shared/hooks/use-media-query";
 import { Button } from "@/shared/ui/Button";
-import { useDoctorSearch } from "../hooks/use-doctor-search";
-import type { DoctorSearchQuery } from "../lib/doctor-search";
+import { type DoctorSearchOptions, useDoctorSearch } from "../hooks/use-doctor-search";
+import { type DoctorSearchQuery, doctorSearchKey } from "../lib/doctor-search";
 import { mapPinsOf } from "../lib/map-pins";
+import type { DoctorPage } from "../types";
 import { DoctorCard, DoctorCardSkeleton } from "./DoctorCard";
 import { DoctorsMap } from "./DoctorsMap";
 import { ScheduleDialog, type ScheduleTarget } from "./ScheduleDialog";
@@ -21,10 +22,37 @@ const SKELETON_KEYS = ["first", "second", "third"];
 const MAP_QUERY = "(min-width: 64rem)";
 
 /**
- * Resultados de la búsqueda: título con el total y listado con scroll infinito. Montar con
- * `key={doctorSearchKey(search)}` para que un cambio de filtros reinicie el listado.
+ * Resultados de la búsqueda del contexto: título con el total y listado con scroll infinito. Un
+ * cambio de filtros reinicia el listado (`key`).
+ *
+ * `firstPage` es la página 1 que pide el servidor para la búsqueda del path. Mientras llega se
+ * muestran skeletons (streaming: el resto de la página ya está visible) y queda en el HTML estático.
+ * Con filtros de query no sirve: el listado se pide desde el navegador.
  */
-export function DoctorResults({ search }: { search: DoctorSearchQuery }) {
+export function DoctorResults({ firstPage }: { firstPage?: Promise<DoctorPage> }) {
+  const { search, isPathSearch } = useSearchFilters();
+  const key = doctorSearchKey(search);
+  if (!firstPage || !isPathSearch) return <ResultsList key={key} search={search} />;
+  return (
+    <Suspense key={key} fallback={<ResultsList search={search} idle />}>
+      <PrefetchedResults search={search} firstPage={firstPage} />
+    </Suspense>
+  );
+}
+
+function PrefetchedResults({
+  search,
+  firstPage,
+}: {
+  search: DoctorSearchQuery;
+  firstPage: Promise<DoctorPage>;
+}) {
+  // Si el servidor no pudo pedirla, `use` lanza el error y la página no se guarda en caché
+  // (ver page.tsx).
+  return <ResultsList search={search} initialPage={use(firstPage)} />;
+}
+
+function ResultsList({ search, ...options }: { search: DoctorSearchQuery } & DoctorSearchOptions) {
   const {
     doctors,
     totalCount,
@@ -35,8 +63,9 @@ export function DoctorResults({ search }: { search: DoctorSearchQuery }) {
     loadMore,
     retry,
     retrySummary,
-  } = useDoctorSearch(search);
-  const showMap = useMediaQuery(MAP_QUERY);
+  } = useDoctorSearch(search, options);
+  // Mientras espera la página 1 del servidor no se monta el mapa: se montaría dos veces.
+  const showMap = useMediaQuery(MAP_QUERY) && !options.idle;
   const listRef = useRef<HTMLUListElement>(null);
   const { pending } = useSearchFilters();
   // Una sola card abierta a la vez (en el paso 3 también la abre un pin del mapa).

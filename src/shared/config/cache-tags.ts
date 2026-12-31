@@ -9,6 +9,11 @@ export const cacheTags = {
   specialties: "specialties",
   /** `GET /ubigeo/departments`. Enviar si cambia el catálogo de departamentos. */
   departments: "ubigeo-departments",
+  /**
+   * Primera página del listado (`GET /Doctors/public`), que va en el HTML de cada búsqueda. Enviar al
+   * aprobar, editar o desactivar un doctor, o al cambiar su especialidad o sus sedes.
+   */
+  doctors: "doctors",
 } as const;
 
 export type CacheTag = (typeof cacheTags)[keyof typeof cacheTags];

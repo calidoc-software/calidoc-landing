@@ -15,22 +15,24 @@ import type { DoctorPage, DoctorSummary, LocationAvailability } from "../types";
 
 export const DOCTORS_PAGE_SIZE = 10;
 
+/** Query de `/Doctors/public` para una página: la comparten el navegador y la primera página del servidor. */
+export function doctorsPageQuery(search: DoctorSearchQuery, page: number) {
+  return {
+    ...doctorSearchFilters(search),
+    SpecialtyId: search.specialty?.id,
+    Sex: genderFilter(search),
+    PageNumber: page,
+    PageSize: DOCTORS_PAGE_SIZE,
+  };
+}
+
 export function searchDoctors(
   search: DoctorSearchQuery,
   page: number,
   signal?: AbortSignal,
 ): Promise<DoctorPage> {
   return api
-    .get<PagedDoctorsDto>("/Doctors/public", {
-      signal,
-      query: {
-        ...doctorSearchFilters(search),
-        SpecialtyId: search.specialty?.id,
-        Sex: genderFilter(search),
-        PageNumber: page,
-        PageSize: DOCTORS_PAGE_SIZE,
-      },
-    })
+    .get<PagedDoctorsDto>("/Doctors/public", { signal, query: doctorsPageQuery(search, page) })
     .then(toDoctorPage);
 }
 
