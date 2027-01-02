@@ -4,6 +4,7 @@ import { Command } from "cmdk";
 import { Check, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/shared/lib/utils/cn";
+import { normalizeText } from "@/shared/lib/utils/normalize-text";
 
 export type SearchOption = { value: string; label: string };
 
@@ -16,13 +17,6 @@ type SearchComboboxProps = {
   options: SearchOption[];
   enabled?: boolean;
 };
-
-const normalize = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .trim();
 
 export function SearchCombobox({
   name,
@@ -37,15 +31,15 @@ export function SearchCombobox({
   const [selected, setSelected] = useState("");
   const [open, setOpen] = useState(false);
 
-  const needle = normalize(query);
+  const needle = normalizeText(query);
   const results = needle
-    ? options.filter((option) => normalize(option.label).includes(needle))
+    ? options.filter((option) => normalizeText(option.label).includes(needle))
     : options;
 
   function handleInput(value: string) {
     setQuery(value);
     setOpen(true);
-    const exact = options.find((option) => normalize(option.label) === normalize(value));
+    const exact = options.find((option) => normalizeText(option.label) === normalizeText(value));
     setSelected(exact?.value ?? "");
   }
 

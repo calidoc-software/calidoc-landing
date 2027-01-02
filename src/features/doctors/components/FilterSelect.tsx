@@ -4,6 +4,7 @@ import { Command } from "cmdk";
 import { Check, ChevronDown, type LucideIcon, Search } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/shared/lib/utils/cn";
+import { normalizeText } from "@/shared/lib/utils/normalize-text";
 
 export type FilterOption = { value: string; label: string };
 
@@ -23,13 +24,6 @@ type FilterSelectProps = {
   /** Para asociar un `<label>` externo (campos del modal). */
   id?: string;
 };
-
-const normalize = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .trim();
 
 const triggerStyles = {
   chip: "h-10 gap-2 rounded-control border-neutral-200 px-3 text-sm",
@@ -61,9 +55,9 @@ export function FilterSelect({
   const searchable = Boolean(searchPlaceholder);
   const selected = options.find((option) => option.value === value);
 
-  const needle = normalize(query);
+  const needle = normalizeText(query);
   const results = needle
-    ? options.filter((option) => normalize(option.label).includes(needle))
+    ? options.filter((option) => normalizeText(option.label).includes(needle))
     : options;
 
   useEffect(() => {
