@@ -1,13 +1,7 @@
 import type { Metadata } from "next";
 import { DoctorSearch } from "@/features/doctors";
 import { getDepartments } from "@/features/doctors/server";
-import {
-  FeaturedSpecialties,
-  ForProfessionals,
-  Hero,
-  HowItWorks,
-  staticFeaturedSpecialties,
-} from "@/features/home";
+import { FeaturedSpecialties, ForProfessionals, Hero, HowItWorks } from "@/features/home";
 import { getPublicSpecialties } from "@/features/specialties/server";
 import { routes } from "@/shared/config/routes";
 
@@ -39,7 +33,7 @@ export default async function Home() {
         }
       />
       <HowItWorks />
-      <FeaturedSpecialties specialties={staticFeaturedSpecialties} />
+      <FeaturedSpecialties specialties={specialties.filter((specialty) => specialty.isPopular)} />
       <ForProfessionals />
     </>
   );
