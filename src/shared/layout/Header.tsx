@@ -17,12 +17,16 @@ import { AccountLinks, UserMenu } from "./UserMenu";
 
 const navLinks = [
   { href: routes.howItWorks, label: "¿Cómo funciona?" },
-  { href: routes.specialtiesSection, label: "Especialidades" },
+  { href: routes.specialties, label: "Especialidades" },
   { href: routes.forDoctors, label: "Para profesionales" },
 ];
 
 const navLinkStyles =
   "rounded-md px-1 py-1.5 text-[0.9375rem] font-semibold text-neutral-700 transition-colors duration-200 hover:text-primary-600";
+
+// Página actual (solo enlaces a páginas, no a secciones del inicio): texto turquesa de marca.
+const isCurrent = (href: string, pathname: string) =>
+  !href.includes("#") && pathname.startsWith(href);
 
 type HeaderProps = {
   /**
@@ -105,7 +109,12 @@ export function Header({ search }: HeaderProps) {
           ) : (
             <nav aria-label="Principal" className="hidden items-center gap-7 md:flex">
               {navLinks.map((link) => (
-                <Link key={link.href} href={link.href} className={navLinkStyles}>
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={isCurrent(link.href, pathname) ? "page" : undefined}
+                  className={cn(navLinkStyles, "aria-[current=page]:text-tertiary-700")}
+                >
                   {link.label}
                 </Link>
               ))}
@@ -171,7 +180,8 @@ export function Header({ search }: HeaderProps) {
                     key={link.href}
                     href={link.href}
                     onClick={() => setOpen(false)}
-                    className="rounded-md py-3 text-lg font-semibold text-neutral-900"
+                    aria-current={isCurrent(link.href, pathname) ? "page" : undefined}
+                    className="rounded-md py-3 text-lg font-semibold text-neutral-900 aria-[current=page]:text-tertiary-700"
                   >
                     {link.label}
                   </Link>

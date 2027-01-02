@@ -4,7 +4,8 @@ export const routes = {
   specialists: "/especialistas",
   about: "/nosotros",
   howItWorks: "/#como-funciona",
-  specialtiesSection: "/#especialidades",
+  /** Todas las especialidades, con buscador por nombre. */
+  specialties: "/especialidades",
   forDoctors: "/#profesionales",
   login: "/login",
   register: "/registro",
